@@ -149,6 +149,36 @@ function exportarCSV(cenas: CenaSuperficie[]): void {
   URL.revokeObjectURL(url);
 }
 
+function caminhoPublico(arquivo: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const prefixo = base.endsWith('/') ? base : base + '/';
+  return prefixo + arquivo.replace(/^\/+/, '');
+}
+
+function obterUrlPrevia(
+  cena: CenaSuperficie,
+  imagens: Record<string, string>
+): string | null {
+  const ano = cena.data.slice(0, 4);
+  const chaves = [
+    cena.cenaId,
+    cena.id,
+    ...(cena.satelite === 'MapBiomas Água' ? ['classification_' + ano] : [])
+  ].filter((valor): valor is string => Boolean(valor));
+
+  for (const chave of chaves) {
+    if (!/^[a-zA-Z0-9_.-]+$/.test(chave)) continue;
+    if (imagens[chave]) return imagens[chave];
+
+    // Fallback determinístico: os 137 arquivos usam o próprio scene_id
+    // (ou classification_ANO) como nome do WebP. Assim o comparador não
+    // depende exclusivamente do carregamento do manifesto JSON.
+    return caminhoPublico('data/agua/previas/' + chave + '.webp');
+  }
+
+  return null;
+}
+
 function linkConsultaCena(cena: CenaSuperficie): string {
   if (cena.satelite === 'MapBiomas Água') {
     return 'https://plataforma.brasil.mapbiomas.org/agua';
@@ -209,8 +239,12 @@ function PreviaCena({
       ) : (
         <div className="agua-previa-sem-imagem agua-previa-pendente">
           <FiImage />
-          <strong>Imagem desta {cena?.satelite === 'MapBiomas Água' ? 'classificação anual' : 'aquisição'} ainda não publicada</strong>
-          <span>O valor de área foi processado, mas o recorte visual correspondente ainda precisa ser exportado da fonte original.</span>
+          <strong>{falhouImagem
+            ? 'Não foi possível carregar a imagem desta data'
+            : 'Prévia não vinculada à imagem desta data'}</strong>
+          <span>{falhouImagem
+            ? 'O painel tentou abrir o arquivo WebP correspondente. Confira o endereço e a disponibilidade do arquivo no servidor local.'
+            : 'O registro existe; o painel está procurando o WebP pelo identificador exato da cena ou pelo ano da classificação.'}</span>
         </div>
       )}
       {cena && (
@@ -304,6 +338,7 @@ export default function AguaObservatorio() {
   const [cenas, setCenas] = useState<CenaSuperficie[]>([]);
   const [seriePublicada, setSeriePublicada] = useState(false);
   const [imagensPublicadas, setImagensPublicadas] = useState<Record<string, string>>({});
+  const [statusPreviews, setStatusPreviews] = useState('Carregando índice de imagens…');
   const [mensagemImportacao, setMensagemImportacao] = useState<string | null>(null);
   const [cenaAId, setCenaAId] = useState('');
   const [cenaBId, setCenaBId] = useState('');
@@ -335,10 +370,17 @@ export default function AguaObservatorio() {
     void fetch(base + 'data/cuidai-agua-sao-jose-iii-previas.json', {
       cache: 'no-store'
     }).then(async resposta => {
-      if (!resposta.ok) return null;
+      if (!resposta.ok) {
+        setStatusPreviews('Índice de imagens indisponível (HTTP ' + resposta.status + '); usando nomes dos arquivos como alternativa.');
+        return null;
+      }
       return resposta.json() as Promise<unknown>;
     }).then(resposta => {
-      if (!ativo || !resposta || typeof resposta !== 'object' || !('previews' in resposta)) return;
+      if (!ativo) return;
+      if (!resposta || typeof resposta !== 'object' || !('previews' in resposta)) {
+        setStatusPreviews('Índice de imagens inválido; usando nomes dos arquivos como alternativa.');
+        return;
+      }
       const mapa = (resposta as { previews?: unknown }).previews;
       if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) return;
       const validas: Record<string, string> = {};
@@ -348,8 +390,9 @@ export default function AguaObservatorio() {
         }
       }
       setImagensPublicadas(validas);
+      setStatusPreviews(Object.keys(validas).length + ' imagens registradas no índice.');
     }).catch(() => {
-      // Ausência de prévias não afeta os cálculos nem as séries.
+      if (ativo) setStatusPreviews('Não foi possível ler o índice; usando nomes dos arquivos como alternativa.');
     });
 
     const url = base + CSV_MAPBIOMAS_PUBLICADO;
@@ -989,6 +1032,9 @@ export default function AguaObservatorio() {
                   {(cenaA?.coberturaValidaPct !== null && cenaA?.coberturaValidaPct !== undefined && cenaA.coberturaValidaPct < 80) || (cenaB?.coberturaValidaPct !== null && cenaB?.coberturaValidaPct !== undefined && cenaB.coberturaValidaPct < 80) ? (
                     <div className="agua-mensagem-erro"><FiAlertCircle /> Uma das cenas tem menos de 80% de cobertura válida sobre a área de estudo. Revise a máscara de nuvens e a qualidade antes de usar o resultado.</div>
                   ) : null}
+                  <div className="agua-comparador-imagens-status">
+                    <FiImage /> {statusPreviews} · {Object.keys(imagensPublicadas).length || 'manifesto pendente'} vinculadas
+                  </div>
                   <div className="agua-comparador-imagens">
                     {[{ cena: cenaA, titulo: 'Período A' }, { cena: cenaB, titulo: 'Período B' }].map(item => (
                       <PreviaCena
@@ -996,7 +1042,7 @@ export default function AguaObservatorio() {
                         titulo={item.titulo}
                         cena={item.cena}
                         imagem={item.cena
-                          ? imagensPublicadas[item.cena.cenaId || ''] || item.cena.previewUrl
+                          ? obterUrlPrevia(item.cena, imagensPublicadas) || item.cena.previewUrl
                           : null}
                       />
                     ))}
