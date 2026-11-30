@@ -77,7 +77,7 @@ print('Pixels classificados como água em 2025:', imagemAnual.select('classifica
 }));
 
 var agua2025 = imagemAnual.select('classification_2025').eq(1).selfMask().clip(aoi);
-Map.addLayer(agua2025, {palette: ['118ED0']}, 'MapBiomas Água — 2025 (classe 1)', true, 0.78);
+Map.addLayer(agua2025, {palette: ['0000FF']}, 'MapBiomas Água — 2025 (classe 1)', true, 0.78);
 
 var borda = ee.Image().byte().paint(
   ee.FeatureCollection([ee.Feature(aoi)]), 1, 2
