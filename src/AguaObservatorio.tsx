@@ -216,8 +216,9 @@ function PreviaCena({
   useEffect(() => { setFalhouImagem(false); }, [imagem]);
 
   const mostrarImagem = Boolean(imagem) && !falhouImagem;
-  const descricao = cena?.satelite === 'MapBiomas Água'
-    ? 'Mapa anual de água classificada'
+  const isMapBiomas = cena?.satelite === 'MapBiomas Água';
+  const descricao = isMapBiomas
+    ? 'Classificação anual de água · resolução espacial de 30 m'
     : 'Imagem RGB da aquisição · não é o resultado NDWI';
 
   return (
@@ -229,12 +230,15 @@ function PreviaCena({
       {mostrarImagem ? (
         <figure className="agua-previa-figura">
           <img
+            className={isMapBiomas ? 'agua-previa-cena__imagem--mapbiomas' : undefined}
             src={imagem!}
-            alt={'Imagem de referência da fonte ' + cena?.satelite + ', ' + (cena ? rotuloCena(cena) : titulo)}
+            alt={isMapBiomas
+              ? 'Mapa anual MapBiomas Água, com pixels classificados como água dentro da área analisada'
+              : 'Imagem de referência da fonte ' + cena?.satelite + ', ' + (cena ? rotuloCena(cena) : titulo)}
             loading="lazy"
             onError={() => setFalhouImagem(true)}
           />
-          <figcaption>{descricao} · verificar nuvens e margens</figcaption>
+          <figcaption>{isMapBiomas ? descricao : descricao + ' · verificar nuvens e margens'}</figcaption>
         </figure>
       ) : (
         <div className="agua-previa-sem-imagem agua-previa-pendente">
@@ -245,6 +249,13 @@ function PreviaCena({
           <span>{falhouImagem
             ? 'O painel tentou abrir o arquivo WebP correspondente. Confira o endereço e a disponibilidade do arquivo no servidor local.'
             : 'O registro existe; o painel está procurando o WebP pelo identificador exato da cena ou pelo ano da classificação.'}</span>
+        </div>
+      )}
+      {mostrarImagem && isMapBiomas && (
+        <div className="agua-previa-legenda" aria-label="Legenda do mapa anual">
+          <span><i className="agua-previa-legenda__amostra agua-previa-legenda__amostra--agua" aria-hidden="true" />Água classificada</span>
+          <span><i className="agua-previa-legenda__amostra agua-previa-legenda__amostra--fora" aria-hidden="true" />Fora da classe água</span>
+          <span><i className="agua-previa-legenda__linha" aria-hidden="true" />Limite da área analisada</span>
         </div>
       )}
       {cena && (
@@ -275,8 +286,12 @@ function PreviaCena({
           <FiExternalLink />
         </a>
       )}
-      {cena?.satelite === 'MapBiomas Água' && (
-        <small className="agua-previa-nota">Classificação anual, não fotografia de 31/12.</small>
+      {isMapBiomas && (
+        <small className="agua-previa-nota">
+          Classificação anual, não fotografia de 31/12. Cada pixel representa 30 × 30 m.
+          Na Caatinga, a classe anual considera água detectada em pelo menos seis meses;
+          ausência de azul não comprova que a área ficou seca.
+        </small>
       )}
     </section>
   );
