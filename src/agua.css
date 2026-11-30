@@ -141,7 +141,7 @@
 .agua-previa-cena { min-width: 0; border: 1px solid #E7EEF4; border-radius: 11px; overflow: hidden; }
 .agua-previa-cena__topo { display: flex; justify-content: space-between; gap: 8px; padding: 9px 11px; color: #49677F; font-size: 10px; }
 .agua-previa-cena__topo span { color: #8A99A8; }
-.agua-previa-cena img { display: block; width: 100%; height: 180px; object-fit: cover; background: #EAF1F6; }
+.agua-previa-cena img { display: block; width: 100%; height: 270px; object-fit: contain; object-position: center; background: #EAF1F6; }
 .agua-previa-sem-imagem { height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #8DA2B3; background: #F4F8FB; font-size: 10px; }
 .agua-previa-sem-imagem svg { font-size: 22px; }
 .agua-previa-cena > small { display: block; padding: 8px 11px; color: #8292A3; font-size: 9px; }
@@ -231,7 +231,8 @@
   .agua-ficha-dados { grid-template-columns: 1fr; }
   .agua-grafico { height: 220px; }
   .agua-mapa { height: 255px; }
-  .agua-previa-cena img, .agua-previa-sem-imagem { height: 155px; }
+  .agua-previa-cena img, .agua-previa-sem-imagem { height: 220px; }
+  .agua-previa-cena img { object-fit: contain; }
   .agua-painel { padding: 14px; }
   .agua-fonte-linha { grid-template-columns: 28px minmax(0, 1fr); }
   .agua-fonte-linha .agua-status { grid-column: 2; justify-self: start; }
