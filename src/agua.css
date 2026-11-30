@@ -135,6 +135,8 @@
 .agua-comparador-resultados strong { margin-top: 7px; color: #29445D; font-size: 15px; }
 .agua-comparador-resultados .agua-valor-negativo { color: #B95D46; }
 .agua-comparador-resultados .agua-valor-positivo { color: #24866E; }
+.agua-comparador-imagens-status { display: flex; align-items: center; gap: 7px; margin: 2px 0 9px; color: #8294A5; font-size: 10px; line-height: 1.4; }
+.agua-comparador-imagens-status svg { color: #168FC4; font-size: 13px; flex: 0 0 auto; }
 .agua-comparador-imagens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .agua-previa-cena { min-width: 0; border: 1px solid #E7EEF4; border-radius: 11px; overflow: hidden; }
 .agua-previa-cena__topo { display: flex; justify-content: space-between; gap: 8px; padding: 9px 11px; color: #49677F; font-size: 10px; }
