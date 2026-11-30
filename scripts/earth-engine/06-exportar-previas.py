@@ -97,14 +97,14 @@ def exportar_thumb(imagem, regiao, destino: Path, tentativas=3):
         try:
             url = imagem.getThumbURL({
                 "region": regiao,
-                "dimensions": "640",
+                "dimensions": "960",
                 "format": "png",
             })
             resposta = requests.get(url, timeout=90)
             resposta.raise_for_status()
             with Image.open(io.BytesIO(resposta.content)) as entrada:
                 imagem_webp = entrada.convert("RGB")
-                imagem_webp.save(destino, "WEBP", quality=82, method=5)
+                imagem_webp.save(destino, "WEBP", quality=90, method=6)
             return
         except Exception as exc:
             ultima_falha = exc
@@ -137,6 +137,8 @@ def main():
     parser.add_argument("--geometry", type=Path, default=None,
                         help="GeoJSON do AOI ORIGINAL para prévias anuais MapBiomas")
     parser.add_argument("--only", choices=["all", "cenas", "mapbiomas"], default="all")
+    parser.add_argument("--force", action="store_true",
+                        help="Regenerar prévias existentes com a visualização atualizada")
     args = parser.parse_args()
 
     try:
@@ -168,7 +170,7 @@ def main():
             nome = nome_arquivo(scene_id)
             destino = DESTINO / nome
             try:
-                if not destino.is_file():
+                if args.force or not destino.is_file():
                     exportar_thumb(imagem_rgb(sensor, scene_id), recorte, destino)
                 manifesto["previews"][scene_id] = "data/agua/previas/" + nome
                 print(f"OK: {sensor} {cena['data']} {scene_id}")
@@ -195,9 +197,9 @@ def main():
             destino = DESTINO / nome_arquivo(chave)
             try:
                 agua = (anual.select(chave).eq(1).selfMask().clip(aoi)
-                    .visualize(palette=["168FC4"]))
+                    .visualize(palette=["0000FF"]))
                 composicao = base.blend(agua).blend(borda)
-                if not destino.is_file():
+                if args.force or not destino.is_file():
                     exportar_thumb(composicao, area_mapa, destino)
                 manifesto["previews"][chave] = "data/agua/previas/" + destino.name
                 print(f"OK: MapBiomas {ano}")
