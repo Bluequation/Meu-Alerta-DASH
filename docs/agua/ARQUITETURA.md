@@ -149,3 +149,18 @@ A estação não será considerada operacional até instalação, calibração e
   executado numa sessão autenticada do Earth Engine nesta implementação.
   Portanto, ainda não há série Sentinel-2/Landsat publicada; o build não
   implica processamento satelital.
+
+
+## Etapa 10 — simulação de evaporação com parâmetros rastreáveis (01/12/2026)
+
+- A aba **Evaporação** foi ampliada para duas entradas alternativas, ambas **exploratórias e não validadas**: (a) lâmina de evaporação de água livre informada manualmente em mm/dia; (b) evaporação de Tanque Classe A informada em mm/dia, multiplicada por coeficiente K igualmente informado, **sem valor padrão arbitrário**.
+- O usuário informa a área superficial (ha) ou escolhe **explicitamente** uma área do conjunto Sentinel-2, que continua identificada como classificação NDWI experimental, com data e identificador da aquisição. O programa não converte automaticamente a última cena importada em área assumida.
+- Os cálculos supõem **área e taxa diárias constantes**: `V(m³) = E_água_livre(mm/dia) × A(ha) × 10 × dias`. Uma lâmina de 1 mm sobre 1 ha equivale a 10 m³. Duração deve ser um número inteiro de pelo menos um dia; áreas positivas; taxas não negativas; K positivo quando usado.
+- O CSV de resultado inclui o método, a área e sua origem (se associada a cena), lâmina, coeficiente e respectivas fontes textuais (se informadas), duração e **aviso explícito de simulação**. Não é registrado em Firestore nem apresentado como medição ou relatório oficial.
+- **Não foi implementado um modelo automático de evaporação de água livre**. ET₀ de FAO-56 não pode ser rotulada como evaporação direta do açude, e a disponibilização de meteorologia via Open-Meteo não significa calibração hidrológica do sítio.
+- Tanques Classe A necessitam de medições adequadas e coeficiente de transposição justificado/calibrado para o corpo hídrico. Nenhum K universal foi definido. A aplicação não deriva a área real de água ou a taxa real de evaporação de um único snapshot de satélite.
+- Para apresentação, verificar manualmente: (1) formulário vazio não mostra volume; (2) os dois modos calculam apenas quando todos os números obrigatórios são válidos; (3) mudança da área para manual remove a associação anterior; (4) seleção explícita de Sentinel-2 atualiza a origem; (5) CSV indica simulação e origem dos parâmetros; (6) visual móvel e impressão não cortam resultados.
+
+Fontes metodológicas de orientação (não validam o cálculo no açude):
+- FAO-56, ET₀ como evapotranspiração de cultura de referência: https://www.fao.org/4/X0490E/x0490e04.htm
+- Revisão sobre incertezas na estimação de evaporação em reservatórios: https://www.sciencedirect.com/science/article/pii/S0022169409004399
