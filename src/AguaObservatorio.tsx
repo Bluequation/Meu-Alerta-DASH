@@ -12,8 +12,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -894,13 +892,19 @@ export default function AguaObservatorio() {
                 {historicoAnual.length ? (
                   <div className="agua-grafico">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={historicoAnual} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
+                      <AreaChart data={historicoAnual} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
+                        <defs>
+                          <linearGradient id="agua-historico-anual" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#087DAF" stopOpacity={0.26} />
+                            <stop offset="100%" stopColor="#087DAF" stopOpacity={0.015} />
+                          </linearGradient>
+                        </defs>
                         <CartesianGrid stroke="#E5EEF5" vertical={false} />
                         <XAxis dataKey="ano" minTickGap={25} tick={{ fontSize: 11, fill: '#52677A' }} />
                         <YAxis width={55} unit=" ha" tick={{ fontSize: 11, fill: '#52677A' }} />
                         <Tooltip labelFormatter={ano => 'Ano ' + ano} formatter={v => [formatarNumero(Number(v), 2) + ' ha', 'Água mapeada']} />
-                        <Line type="linear" dataKey="areaHa" stroke="#087DAF" strokeWidth={2.5} dot={{ r: 2, fill: '#087DAF' }} connectNulls={false} />
-                      </LineChart>
+                        <Area type="linear" dataKey="areaHa" fill="url(#agua-historico-anual)" fillOpacity={1} stroke="#087DAF" strokeWidth={2.5} dot={{ r: 2, fill: '#087DAF' }} connectNulls={false} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 ) : <div className="agua-vazio agua-vazio--compacto">Série anual indisponível no momento.</div>}
