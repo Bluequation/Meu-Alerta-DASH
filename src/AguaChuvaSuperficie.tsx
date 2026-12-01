@@ -242,6 +242,7 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
                     maxBarSize={32} radius={[3, 3, 0, 0]} />
                   <Line yAxisId="area" dataKey="areaHa"
                     name="Área Sentinel-2 (mediana das aquisições)"
+                    legendType="circle"
                     stroke="none" dot={{ r: 4, fill: '#168FC4', strokeWidth: 0 }}
                     activeDot={{ r: 6, fill: '#168FC4', strokeWidth: 1, stroke: '#FFFFFF' }}
                     connectNulls={false}
