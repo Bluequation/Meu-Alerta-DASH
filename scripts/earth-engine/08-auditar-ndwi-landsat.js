@@ -60,10 +60,10 @@ function analisarCena(sceneId) {
 
   // Índices explícitos: normalizedDifference() do GEE pode mascarar
   // reflectâncias negativas, ocultando justamente o problema investigado.
-  var ndwi = ee.Image().expression('(g - n) / (g + n)', {
+  var ndwi = verde.expression('(g - n) / (g + n)', {
     g: verde, n: nir
   }).rename('ndwi').updateMask(verde.add(nir).neq(0));
-  var mndwi = ee.Image().expression('(g - s) / (g + s)', {
+  var mndwi = verde.expression('(g - s) / (g + s)', {
     g: verde, s: swir1
   }).rename('mndwi').updateMask(verde.add(swir1).neq(0));
 
@@ -100,7 +100,7 @@ function analisarCena(sceneId) {
     pct_nir_negativa_em_qa_valida: getNumber(estatisticas, 'nir_negativa_m2').divide(base.multiply(10000)).multiply(100),
     pct_swir1_negativa_em_qa_valida: getNumber(estatisticas, 'swir1_negativa_m2').divide(base.multiply(10000)).multiply(100),
     nuvens_cena_pct: imagem.get('CLOUD_COVER'),
-    classificacao: 'DIAGNOSTICO_EXPLO RATORIO_NAO_VALIDADO'.replace(' ', '')
+    classificacao: 'DIAGNOSTICO_EXPLORATORIO_NAO_VALIDADO'
   });
   return registro;
 }
