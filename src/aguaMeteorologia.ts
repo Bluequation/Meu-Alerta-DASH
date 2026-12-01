@@ -1,6 +1,7 @@
 import { RESERVATORIO_PILOTO } from './aguaDados';
 
 export type RespostaOpenMeteo = {
+  elevation?: number; // altitude modelada (m); usada na estimativa de radiação líquida
   current?: {
     time: string;
     temperature_2m: number;
@@ -24,6 +25,7 @@ export type RespostaOpenMeteo = {
     precipitation_sum: Array<number | null>;
     temperature_2m_max: Array<number | null>;
     temperature_2m_min: Array<number | null>;
+    shortwave_radiation_sum?: Array<number | null>; // MJ/m²/dia
   };
   timezone?: string;
   timezone_abbreviation?: string;
@@ -54,7 +56,8 @@ export async function consultarMeteorologiaReservatorio(
     daily: [
       'precipitation_sum',
       'temperature_2m_max',
-      'temperature_2m_min'
+      'temperature_2m_min',
+      'shortwave_radiation_sum'
     ].join(','),
     past_days: '7',
     forecast_days: '7',
