@@ -161,7 +161,7 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
       <div className="agua-painel__cabecalho agua-painel__cabecalho--quebra">
         <div>
           <h3 id="agua-chuva-titulo"><FiCloudRain /> Chuva × superfície de água</h3>
-          <p>Precipitação histórica mensal estimada × área identificada nas imagens Sentinel-2.</p>
+          <p>Chuva modelada (mm) · área Sentinel-2 experimental (ha).</p>
         </div>
         <div className="agua-chuva-acoes agua-no-print">
           <select className="agua-seletor" aria-label="Período da comparação"
@@ -189,7 +189,7 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
           <FiInfo />
           <span>
             <strong>{origem === 'cache' ? 'Última série salva no navegador' : 'Open-Meteo · arquivo histórico'}</strong>
-            {' · '}chuva modelada no ponto de referência de Ipaporanga, não medida por pluviômetro.
+            {' · '}estimativa para Ipaporanga.
             {' '}Intervalo retornado: {historico.dias[0]?.data} a
             {' '}{historico.dias[historico.dias.length - 1]?.data}.
             {origem === 'cache' && <> Dados em cache; atualização externa não confirmada.</>}
@@ -280,7 +280,7 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
         </div>
       )}
 
-      <details className="agua-chuva-metodo">
+      <details className="agua-chuva-metodo agua-disclosure">
         <summary><FiInfo /> Como interpretar esta comparação</summary>
         <p>As colunas exibem totais de precipitação <strong>modelada</strong> em meses
           com todos os dias disponíveis. Não representam a chuva medida no açude nem

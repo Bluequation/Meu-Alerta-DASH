@@ -550,3 +550,94 @@
     break-inside:avoid;
   }
 }
+
+/* Hierarquia do painel. O layout do documento A4 usa as regras de impressão. */
+@media screen {
+  .agua-page { container-type: inline-size; gap: 18px; }
+  .agua-header { align-items: center; gap: 10px 16px; }
+  .agua-header h1 { font-size: 26px; }
+  .agua-header__acoes { width: auto; justify-content: flex-start; }
+  .agua-abas {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
+    background: transparent; border-bottom: 1px solid #D8E4ED;
+    border-radius: 0; padding: 0 0 5px; margin: 0; overflow: visible;
+  }
+  .agua-aba { min-width: 0; min-height: 44px; padding: 7px 5px; font-size: 13px; color: #435A70; box-shadow: none; gap: 5px; }
+  .agua-aba--ativa { color: #075B87; background: #E2F2FB; }
+  .agua-conteudo { gap: 18px; }
+  .agua-secao-titulo { align-items: center; gap: 8px 16px; }
+  .agua-secao-titulo h2 { font-size: clamp(20px, 3cqw, 27px); }
+  .agua-secao-titulo p, .agua-painel__cabecalho p { color: #4D6378; font-size: 13px; }
+  .agua-indicadores {
+    gap: 0; background: white; border-radius: 12px; border: 1px solid #DDE8F0;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden;
+  }
+  .agua-indicadores[aria-label="Cadastro e boletim oficial"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .agua-indicador { padding: 14px 16px; border: 0; border-radius: 0; background: transparent; }
+  .agua-indicador + .agua-indicador { border-left: 1px solid #E4EDF5; }
+  .agua-indicador__titulo { color: #41566D; font-size: 13px; line-height: 1.3; }
+  .agua-indicador__valor { font-size: clamp(20px, 3.4cqw, 32px); color: #075D89; font-variant-numeric: tabular-nums; white-space: normal; }
+  .agua-indicador__valor small { color: #52677A; font-size: 11px; white-space: nowrap; }
+  .agua-indicador__nota, .agua-nota-curta, .agua-rodape-grafico { color: #4D6378; font-size: 12px; line-height: 1.5; }
+  .agua-painel { border-color: #DDE8F0; border-radius: 12px; }
+  .agua-painel h3 { font-size: 16px; }
+  .agua-visao-analitica { grid-template-columns: minmax(0, 1fr) minmax(235px, .54fr); align-items: start; }
+  .agua-visao-analitica .agua-mapa { height: 245px; }
+  .agua-visao-analitica .agua-mapa-rodape { flex-wrap: wrap; gap: 4px 10px; }
+  .agua-visao-analitica .agua-mini-status { display: none; }
+  .agua-faixa-fontes, .agua-links { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+  .agua-faixa-fontes { padding: 9px 0; border-bottom: 1px solid #DDE8F0; color: #425A71; font-size: 12px; }
+  .agua-faixa-fontes span { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .agua-faixa-fontes strong { color: #0D587E; }
+  .agua-link, .agua-links a, .agua-disclosure a { color: #075D89; font-weight: 650; }
+  .agua-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px; }
+  .agua-links { font-size: 13px; }
+  .agua-disclosure { min-width: 0; margin: 0; border-top: 1px solid #DDE8F0; color: #425A71; font-size: 13px; line-height: 1.6; }
+  .agua-disclosure > summary, .agua-disclosure__controle {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 7px; cursor: pointer;
+    color: #174A68; font: inherit; font-weight: 700; min-height: 44px; padding: 8px 3px; list-style: none;
+  }
+  .agua-disclosure > summary::-webkit-details-marker { display: none; }
+  .agua-disclosure > summary::after, .agua-disclosure__controle::after {
+    content: '›'; margin-left: auto; color: #255E7C; font-size: 20px; line-height: 1;
+    display: grid; place-items: center; width: 24px; height: 24px; transform: rotate(90deg);
+  }
+  .agua-disclosure[open] > summary::after, .agua-disclosure__controle[aria-expanded="true"]::after { transform: rotate(-90deg); }
+  .agua-disclosure__controle { width: 100%; border: 0; background: transparent; text-align: left; }
+  .agua-disclosure__conteudo { padding: 0 3px 12px; min-width: 0; }
+  .agua-disclosure__conteudo p { margin: 5px 0 9px; }
+  .agua-disclosure--atencao > summary { color: #765323; }
+  .agua-previa-pdf--recolhida { display: none; }
+  .agua-ficha-dados { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 7px 0 14px; }
+  .agua-ficha-dados dt { color: #52677A; font-size: 12px; }
+  .agua-ficha-dados dd { margin: 0; color: #193B55; font-size: 14px; font-weight: 680; }
+  .agua-comparador-absoluto { background: #EAF5FC !important; }
+  .agua-comparador-resultados > div strong { font-size: clamp(16px, 3cqw, 25px); }
+  .agua-meteo-analise { display: grid; gap: 16px; }
+  .agua-botao { min-height: 40px; font-size: 12px; }
+  .agua-botao--primario { background: #086C9A; }
+  .agua-seletor { font-size: 13px; min-height: 42px; max-width: 100%; }
+  .agua-botao.agua-importar { position: relative; }
+  .agua-botao.agua-importar input[type="file"] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .agua-importar:focus-within, .agua-page :is(button, summary, a):focus-visible { outline: 2px solid #096493; outline-offset: 3px; }
+  .agua-chuva-indicadores span, .agua-evap-auto-indicadores span, .agua-comparador-resultados span { color: #425A71; font-size: 12px; }
+  .agua-chuva-origem, .agua-chuva-metodo, .agua-relatorio-card p, .agua-nota-fonte, .agua-relatorio-lista small { color: #425A71; font-size: 13px; }
+  .agua-evap-automatica .agua-disclosure { padding-top: 3px; }
+  .agua-relatorio-lista { padding: 8px 0; }
+  @container (max-width: 680px) {
+    .agua-abas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .agua-visao-analitica { grid-template-columns: minmax(0, 1fr); }
+    .agua-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .agua-indicadores:not([aria-label="Cadastro e boletim oficial"]) .agua-indicador:nth-child(n+3) { border-top: 1px solid #E4EDF5; }
+    .agua-indicadores:not([aria-label="Cadastro e boletim oficial"]) .agua-indicador:nth-child(odd) { border-left: 0; }
+    .agua-ficha-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 365px) {
+    .agua-indicador { padding: 12px 10px; }
+    .agua-aba { font-size: 12px; }
+    .agua-aba svg { display: none; }
+    .agua-indicadores[aria-label="Cadastro e boletim oficial"] { grid-template-columns: minmax(0, 1fr); }
+    .agua-indicadores[aria-label="Cadastro e boletim oficial"] .agua-indicador + .agua-indicador { border-left: 0; border-top: 1px solid #E4EDF5; }
+    .agua-grafico { height: 230px; }
+  }
+}

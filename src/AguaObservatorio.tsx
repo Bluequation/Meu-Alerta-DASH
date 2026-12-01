@@ -388,6 +388,7 @@ function recuperarSerieLocal(): CenaSuperficie[] {
 }
 
 export default function AguaObservatorio() {
+  const [mostrarPreviaPdf, setMostrarPreviaPdf] = useState(false);
   const [aba, setAba] = useState<AbaAgua>('visao');
   const [meteorologia, setMeteorologia] = useState<RespostaOpenMeteo | null>(null);
   const [meteorologiaHistorica, setMeteorologiaHistorica] = useState<RespostaOpenMeteo | null>(null);
@@ -643,9 +644,18 @@ export default function AguaObservatorio() {
     };
   }, [serieSuperficial, filtroSatelite]);
 
-  const cenaMaisRecente = cenas.length
-    ? [...cenas].sort((a, b) => b.data.localeCompare(a.data))[0]
-    : null;
+  const cenaMaisRecente = cenas.reduce<CenaSuperficie | null>((maisRecente, cena) =>
+    cena.satelite === 'Sentinel-2' && (!maisRecente || cena.data > maisRecente.data)
+      ? cena : maisRecente, null);
+  const historicoAnual = useMemo(() => cenas
+    .filter(cena => cena.satelite === 'MapBiomas Água')
+    .map(cena => ({ ano: Number(cena.data.slice(0, 4)), areaHa: cena.areaHa }))
+    .sort((a, b) => a.ano - b.ano), [cenas]);
+  const cenaFonteRecente = cenasFiltradas.reduce<CenaSuperficie | null>((maisRecente, cena) =>
+    !maisRecente || cena.data > maisRecente.data ? cena : maisRecente, null);
+  const cenasSatelite = cenas.length - historicoAnual.length;
+  const statusModelo = carregandoMeteo ? 'Consultando' : meteorologia
+    ? 'Estimativa modelada' : meteorologiaHistorica ? 'Reanálise disponível' : 'Indisponível';
 
   // O comparador sempre usa a fonte selecionada no gráfico.
   const cenaA = cenasFiltradas.find(cena => cena.id === cenaAId) || cenasFiltradas[0] || null;
@@ -814,7 +824,7 @@ export default function AguaObservatorio() {
         <div className="agua-header__identidade">
           <div className="agua-kicker"><FiDroplet /> OBSERVATÓRIO HÍDRICO MUNICIPAL</div>
           <h1>CUIDAÍ <span>| Água</span></h1>
-          <p>Monitoramento dos reservatórios e apoio à gestão hídrica de Ipaporanga.</p>
+          <p>Açude São José III · Ipaporanga, CE</p>
         </div>
         <div className="agua-header__acoes agua-no-print">
           <span className="agua-tag agua-tag--piloto">PILOTO · SÃO JOSÉ III</span>
@@ -838,7 +848,10 @@ export default function AguaObservatorio() {
           <button
             key={item.id}
             className={'agua-aba' + (aba === item.id ? ' agua-aba--ativa' : '')}
-            onClick={() => setAba(item.id)}
+            onClick={() => {
+              if (aba !== item.id) setMostrarPreviaPdf(false);
+              setAba(item.id);
+            }}
             aria-current={aba === item.id ? 'page' : undefined}
           >
             {item.icone}
@@ -850,20 +863,42 @@ export default function AguaObservatorio() {
       <div className="agua-conteudo">
         {aba === 'visao' && (
           <>
-            <TituloSecao
-              titulo={RESERVATORIO_PILOTO.nome}
-              descricao="Ipaporanga · Sertões de Crateús · Riacho São José"
-              acao={<span className="agua-fonte"><FiDatabase /> Cadastro técnico COGERH</span>}
-            />
+            <TituloSecao titulo={RESERVATORIO_PILOTO.nome} descricao="Ipaporanga · Sertões de Crateús · Riacho São José"
+              acao={<a className="agua-link" href="#agua-fontes"><FiDatabase /> Fontes dos dados</a>} />
 
-            <section className="agua-indicadores">
-              <Indicador titulo="Capacidade oficial" valor="9,12" unidade="hm³" nota="Ficha técnica da COGERH" tom="azul" />
-              <Indicador titulo="Volume armazenado" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} unidade="hm³" nota={'COGERH · ' + formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data) + ' · ' + formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.percentual, 2) + '% (histórico)'} tom="azul" />
-              <Indicador titulo="Área superficial" valor={formatarNumero(cenaMaisRecente?.areaHa, 2)} unidade="ha" nota={cenaMaisRecente ? (cenaMaisRecente.satelite === 'MapBiomas Água' ? 'MapBiomas Água · ano ' + cenaMaisRecente.data.slice(0, 4) + ' · classe anual (não é data de imagem)' : cenaMaisRecente.satelite + ' · ' + formatarData(cenaMaisRecente.data) + ' (classificação)') : 'Aguardando série do reservatório'} tom="neutro" />
-              <Indicador titulo="Perda por evaporação" valor="—" unidade="m³/dia" nota="Aguardando estimativa validada" tom="laranja" />
+            <section className="agua-indicadores" aria-label="Indicadores do reservatório">
+              <Indicador titulo="Capacidade nominal" valor={formatarNumero(RESERVATORIO_PILOTO.capacidadeHm3, 2)} unidade="hm³" nota="Ficha técnica · COGERH" />
+              <Indicador titulo="Volume registrado" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} unidade="hm³"
+                nota={'Oficial histórico · ' + formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data) + ' · ' + formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.percentual, 2) + '% da capacidade'} />
+              <Indicador titulo="Área superficial mais recente" valor={formatarNumero(cenaMaisRecente?.areaHa, 2)} unidade="ha"
+                nota={cenaMaisRecente ? 'Sentinel-2 · ' + formatarData(cenaMaisRecente.data) + ' · NDWI experimental' : 'Sentinel-2 · Indisponível'} />
+              <Indicador titulo="Evaporação potencial" valor={formatarNumero(ultimaEstimativaAutomatica?.evaporacaoMmDia, 2)} unidade="mm/dia"
+                nota={ultimaEstimativaAutomatica ? 'Estimativa modelada' + (fonteHistoricaEvaporacao ? ' histórica' : '') + ' · ' + formatarData(ultimaEstimativaAutomatica.data) : carregandoMeteo ? 'Consultando Open-Meteo' : 'Estimativa indisponível'} />
             </section>
 
-            <section className="agua-grade-visao">
+            <section className="agua-grade-visao agua-visao-analitica">
+              <article className="agua-painel">
+                <div className="agua-painel__cabecalho agua-painel__cabecalho--quebra">
+                  <div><h3>Histórico de água mapeada</h3><p>MapBiomas Água · classificação anual · 30 m</p></div>
+                  <button type="button" className="agua-botao agua-botao--secundario" onClick={() => {
+                    setFiltroSatelite('MapBiomas Água'); setAgrupamento('anual'); setAba('satelite');
+                  }}>Analisar série</button>
+                </div>
+                {historicoAnual.length ? (
+                  <div className="agua-grafico">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={historicoAnual} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
+                        <CartesianGrid stroke="#E5EEF5" vertical={false} />
+                        <XAxis dataKey="ano" minTickGap={25} tick={{ fontSize: 11, fill: '#52677A' }} />
+                        <YAxis width={55} unit=" ha" tick={{ fontSize: 11, fill: '#52677A' }} />
+                        <Tooltip labelFormatter={ano => 'Ano ' + ano} formatter={v => [formatarNumero(Number(v), 2) + ' ha', 'Água mapeada']} />
+                        <Line type="linear" dataKey="areaHa" stroke="#087DAF" strokeWidth={2.5} dot={{ r: 2, fill: '#087DAF' }} connectNulls={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : <div className="agua-vazio agua-vazio--compacto">Série anual indisponível no momento.</div>}
+                <p className="agua-nota-curta">Área da classe anual em hectares. Ausência de pixels classificados não comprova seca.</p>
+              </article>
               <article className="agua-painel agua-painel--mapa">
                 <div className="agua-painel__cabecalho">
                   <div>
@@ -906,49 +941,24 @@ export default function AguaObservatorio() {
                 </div>
               </article>
 
-              <article className="agua-painel">
-                <div className="agua-painel__cabecalho">
-                  <div><h3>Situação das fontes</h3><p>Origem e disponibilidade dos dados</p></div>
-                </div>
-                <div className="agua-lista-fontes">
-                  <div className="agua-fonte-linha">
-                    <span className="agua-fonte-icone agua-fonte-icone--ok"><FiCheckCircle /></span>
-                    <div><strong>COGERH · cadastro e volume</strong><small>Ficha técnica e boletim de 24/11/2026; não é leitura ao vivo</small></div>
-                    <span className="agua-status agua-status--ok">Disponível</span>
-                  </div>
-                  <div className="agua-fonte-linha">
-                    <span className="agua-fonte-icone agua-fonte-icone--ok"><FiCloud /></span>
-                    <div><strong>Open-Meteo</strong><small>Meteorologia estimada por modelo</small></div>
-                    <span className={'agua-status ' + (meteorologia ? 'agua-status--ok' : 'agua-status--pendente')}>
-                      {meteorologia ? 'Conectado' : 'Pendente'}
-                    </span>
-                  </div>
-                  <div className="agua-fonte-linha">
-                    <span className="agua-fonte-icone"><FiGlobe /></span>
-                    <div><strong>Sentinel-2 / Landsat</strong><small>Área superficial estimada por cena · NDWI experimental</small></div>
-                    <span className="agua-status agua-status--pendente">
-                      {cenas.filter(c => c.satelite === 'Sentinel-2' || c.satelite === 'Landsat').length ? cenas.filter(c => c.satelite === 'Sentinel-2' || c.satelite === 'Landsat').length + ' cenas' : 'Aguardando'}
-                    </span>
-                  </div>
-                  <div className="agua-fonte-linha">
-                    <span className="agua-fonte-icone agua-fonte-icone--ok"><FiDatabase /></span>
-                    <div><strong>MapBiomas Água · Coleção 5</strong><small>Série do São José III · 1985–2025 · 30 m</small></div>
-                    <span className={'agua-status ' + (cenas.some(c => c.satelite === 'MapBiomas Água') ? 'agua-status--ok' : 'agua-status--pendente')}>
-                      {cenas.some(c => c.satelite === 'MapBiomas Água') ? 'Série carregada' : 'Sem série'}
-                    </span>
-                  </div>
-                  <div className="agua-fonte-linha">
-                    <span className="agua-fonte-icone"><FiRadio /></span>
-                    <div><strong>Estação meteorológica</strong><small>Integração preparada para implantação</small></div>
-                    <span className="agua-status agua-status--pendente">Não instalada</span>
-                  </div>
-                </div>
-                <div className="agua-aviso">
-                  <FiAlertCircle />
-                  <p>O volume acima é uma leitura oficial histórica, não o valor em tempo real. Indicadores sem valor permanecem indisponíveis até haver análise validada. <a href={LEITURA_OFICIAL_SAO_JOSE_III.pagina} target="_blank" rel="noreferrer">Consultar situação atual na COGERH <FiExternalLink /></a></p>
-                </div>
-              </article>
             </section>
+
+            <div className="agua-faixa-fontes" aria-label="Disponibilidade das fontes">
+              <span><strong>COGERH</strong> Oficial histórico</span>
+              <span><strong>Satélites</strong> {cenasSatelite ? cenasSatelite + ' cenas experimentais' : 'Indisponível'}</span>
+              <span><strong>MapBiomas</strong> {historicoAnual.length ? historicoAnual.length + ' anos' : 'Indisponível'}</span>
+              <span><strong>Open-Meteo</strong> {statusModelo}</span>
+              <span><strong>Estação</strong> Em implantação</span>
+            </div>
+            <details id="agua-fontes" className="agua-disclosure">
+              <summary><FiDatabase /> Fontes e disponibilidade</summary>
+              <div className="agua-disclosure__conteudo agua-fontes-referencia">
+                <p><a href={RESERVATORIO_PILOTO.fonteFicha} target="_blank" rel="noreferrer">Ficha técnica COGERH <FiExternalLink /></a> · Capacidade nominal.</p>
+                <p><a href={LEITURA_OFICIAL_SAO_JOSE_III.pagina} target="_blank" rel="noreferrer">Portal Hidrológico do Ceará <FiExternalLink /></a> · Boletim de {formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data)} e consulta da situação atual.</p>
+                <p>Sentinel-2 e Landsat · área por cena, NDWI experimental. MapBiomas Água · Coleção 5, 1985–2025, 30 m.</p>
+                <p>Open-Meteo · estimativa meteorológica e reanálise conforme disponibilidade. Estação local em implantação.</p>
+              </div>
+            </details>
           </>
         )}
 
@@ -958,31 +968,31 @@ export default function AguaObservatorio() {
               titulo="Ficha do reservatório"
               descricao="Características técnicas cadastradas para o reservatório piloto."
             />
-            <section className="agua-ficha-grade">
-              <div className="agua-ficha-destaque">
-                <span>Capacidade de acumulação informada pela COGERH</span>
-                <strong>9,12 <small>hm³</small></strong>
-                <p>Equivalente a 9,12 bilhões de litros, considerando a capacidade nominal informada na ficha técnica.</p>
-                <a href={RESERVATORIO_PILOTO.fonteFicha} target="_blank" rel="noreferrer">
-                  Consultar ficha técnica <FiExternalLink />
-                </a>
-              </div>
-              <div className="agua-painel agua-ficha-dados">
-                <div><span>Município</span><strong>Ipaporanga · CE</strong></div>
-                <div><span>Sistema hídrico</span><strong>Sertões de Crateús</strong></div>
-                <div><span>Rio / riacho barrado</span><strong>Riacho São José</strong></div>
-                <div><span>Área da bacia hidrográfica</span><strong>99,35 km²</strong></div>
-                <div><span>Cota do sangradouro</span><strong>100,00 m</strong></div>
-                <div><span>Largura do sangradouro</span><strong>37,90 m</strong></div>
-                <div><span>Latitude de referência</span><strong>-4,8986</strong></div>
-                <div><span>Longitude de referência</span><strong>-40,7703</strong></div>
+            <section className="agua-indicadores" aria-label="Cadastro e boletim oficial">
+              <Indicador titulo="Capacidade nominal" valor={formatarNumero(RESERVATORIO_PILOTO.capacidadeHm3, 2)} unidade="hm³" nota="Ficha técnica · COGERH" />
+              <Indicador titulo="Volume registrado" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} unidade="hm³"
+                nota={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.percentual, 2) + '% · Oficial histórico · ' + formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data)} />
+              <Indicador titulo="Cota registrada" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.cotaM, 2)} unidade="m" nota={'Oficial histórico · ' + formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data)} />
+            </section>
+            <section className="agua-painel">
+              <h3>Características cadastradas</h3>
+              <dl className="agua-ficha-dados">
+                {[
+                  ['Município', RESERVATORIO_PILOTO.municipio + ' · CE'],
+                  ['Sistema hídrico', RESERVATORIO_PILOTO.sistema],
+                  ['Riacho barrado', RESERVATORIO_PILOTO.riacho],
+                  ['Área da bacia', formatarNumero(RESERVATORIO_PILOTO.areaBaciaKm2, 2) + ' km²'],
+                  ['Cota do sangradouro', formatarNumero(RESERVATORIO_PILOTO.cotaSangradouroM, 2) + ' m'],
+                  ['Largura do sangradouro', formatarNumero(RESERVATORIO_PILOTO.larguraSangradouroM, 2) + ' m'],
+                  ['Latitude de referência', formatarNumero(RESERVATORIO_PILOTO.latitude, 4)],
+                  ['Longitude de referência', formatarNumero(RESERVATORIO_PILOTO.longitude, 4)]
+                ].map(([rotulo, valor]) => <div key={rotulo}><dt>{rotulo}</dt><dd>{valor}</dd></div>)}
+              </dl>
+              <div className="agua-links">
+                <a href={RESERVATORIO_PILOTO.fonteFicha} target="_blank" rel="noreferrer">Ficha técnica COGERH <FiExternalLink /></a>
+                <a href={LEITURA_OFICIAL_SAO_JOSE_III.pagina} target="_blank" rel="noreferrer">Boletim COGERH <FiExternalLink /></a>
               </div>
             </section>
-            <div className="agua-nota-fonte">
-              <FiDatabase />
-              <p>Registro oficial de {formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data)}: cota {formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.cotaM, 2)} m; volume {formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} hm³; {formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.percentual, 2)}% da capacidade de referência. Fotografia histórica do boletim, não atualização em tempo real.</p>
-              <a href={LEITURA_OFICIAL_SAO_JOSE_III.pagina} target="_blank" rel="noreferrer">Abrir boletim COGERH <FiExternalLink /></a>
-            </div>
 
             <div className="agua-nota-fonte">
               <FiInfo />
@@ -990,11 +1000,13 @@ export default function AguaObservatorio() {
               <a href={RESERVATORIO_PILOTO.fonteCoordenadas} target="_blank" rel="noreferrer">Fonte das coordenadas <FiExternalLink /></a>
             </div>
 
-            <div className="agua-nota-fonte agua-nota-fonte--atencao">
-              <FiAlertCircle />
+            <details className="agua-disclosure agua-disclosure--atencao">
+              <summary><FiAlertCircle /> Capacidade divergente · 9,12 hm³ na COGERH e 7,96 hm³ em estudo anterior</summary>
+              <div className="agua-disclosure__conteudo">
               <p>A ficha técnica consultada da COGERH informa 9,12 hm³. Uma publicação acadêmica anterior registra 7,96 hm³. Antes de calcular volume armazenado ou balanço hídrico, a capacidade e a curva cota-área-volume vigentes precisam ser confirmadas com a COGERH.</p>
               <a href="https://repositorio.ufc.br/bitstream/riufc/65666/1/2022_tcc_wasousa.pdf" target="_blank" rel="noreferrer">Consultar referência acadêmica anterior <FiExternalLink /></a>
-            </div>
+              </div>
+            </details>
           </>
         )}
 
@@ -1004,7 +1016,7 @@ export default function AguaObservatorio() {
               titulo="Monitoramento por satélite"
               descricao="Série histórica da área superficial identificada em cenas válidas."
               acao={
-                <label className="agua-botao agua-botao--primario agua-no-print">
+                <label className="agua-botao agua-botao--secundario agua-importar agua-no-print">
                   <FiUpload /> Importar série CSV
                   <input
                     type="file"
@@ -1018,17 +1030,14 @@ export default function AguaObservatorio() {
               }
             />
 
-            <div className="agua-satelite-fontes">
-              <div><FiGlobe /><span><strong>Sentinel-2</strong><small>Fonte principal · resolução de 10 m nas bandas usadas no NDWI</small></span></div>
-              <div><FiLayers /><span><strong>Landsat 8/9</strong><small>Complemento histórico · resolução de 30 m nas bandas usadas no NDWI</small></span></div>
-              <div><FiDatabase /><span><strong>MapBiomas Água · Coleção 5</strong><small>Classificação anual 1985–2025 · 30 m · fonte pública</small></span></div>
-            </div>
-            <details className="agua-metodologia">
-              <summary><FiInfo /> Como interpretar os dados e suas limitações {seriePublicada && <span>· Série MapBiomas carregada</span>}</summary>
-              <p>MapBiomas Água, Coleção 5 (1985–2025; 30 m): na Caatinga, a classe anual considera água detectada em pelo menos seis meses. O valor representa a área classificada como água dentro do polígono original de 411 vértices. Ausência de pixels classificados não comprova seca; a geometria pode deixar de fora água de cheias históricas. A data de 31/12 indica o ano de referência, não uma imagem daquele dia. A série não mede volume nem nível. <a href="https://brasil.mapbiomas.org/iniciativas-e-produtos/agua/mapeamento-anual/superficie-de-agua-anual/" target="_blank" rel="noreferrer">Método e fonte MapBiomas <FiExternalLink /></a>.</p>
-              <p>Sentinel-2 e Landsat: cada registro é uma cena independente e a área é a soma dos pixels válidos com NDWI &gt; 0, um limiar experimental ainda sem validação de campo. O filtro de nuvens (até 60%) é informado para a cena inteira; a máscara também exige ao menos 85% de cobertura válida da área. Esses controles não eliminam erros por sombra, solo úmido, vegetação aquática, turbidez ou mistura de pixels. Sentinel-2 usa 10 m e Landsat 30 m; diferenças entre sensores e cenas do mesmo dia não devem ser interpretadas diretamente como mudança real. Estes valores não indicam nível nem volume e precisam de validação local e curva cota-área-volume para esse tipo de estimativa.</p>
-            </details>
-
+            <section className="agua-indicadores" aria-label="Resumo da série selecionada">
+              <Indicador titulo="Última área mapeada" valor={formatarNumero(cenaFonteRecente?.areaHa, 2)} unidade="ha"
+                nota={!cenaFonteRecente ? 'Indisponível' : filtroSatelite === 'MapBiomas Água' ? 'Classificação anual' : 'NDWI experimental'} />
+              <Indicador titulo="Observações" valor={cenasFiltradas.length ? String(cenasFiltradas.length) : '—'}
+                nota={filtroSatelite === 'MapBiomas Água' ? 'Anos de referência' : 'Cenas disponíveis'} />
+              <Indicador titulo="Referência mais recente" valor={cenaFonteRecente ? rotuloCena(cenaFonteRecente) : '—'} nota={filtroSatelite === 'MapBiomas Água' ? 'Ano de referência' : 'Data da aquisição'} />
+              <Indicador titulo="Resolução" valor={filtroSatelite === 'Sentinel-2' ? '10' : '30'} unidade="m" nota={filtroSatelite === 'MapBiomas Água' ? 'MapBiomas Água · Coleção 5' : filtroSatelite} />
+            </section>
             {mensagemImportacao && (
               <div className="agua-mensagem-importacao"><FiInfo /> {mensagemImportacao}</div>
             )}
@@ -1054,9 +1063,9 @@ export default function AguaObservatorio() {
                     }}
                     aria-label="Fonte da série"
                   >
-                    <option value="Sentinel-2">Sentinel-2 · principal</option>
-                    <option value="Landsat">Landsat · por cena</option>
-                     <option value="MapBiomas Água">MapBiomas Água · anual 1985–2025</option>
+                    <option value="Sentinel-2">Sentinel-2 · 10 m</option>
+                    <option value="Landsat">Landsat · 30 m</option>
+                     <option value="MapBiomas Água">MapBiomas Água · anual · 30 m</option>
                   </select>
                   <select
                     className="agua-seletor"
@@ -1172,10 +1181,9 @@ export default function AguaObservatorio() {
 
             <AguaChuvaSuperficie cenas={cenas} />
 
-            <section className="agua-painel">
-              <div className="agua-painel__cabecalho">
-                <div><h3>Comparador temporal</h3><p>Compare dois registros e observe a variação da área mapeada; diferenças entre fontes exigem cautela.</p></div>
-              </div>
+            <details className="agua-disclosure agua-comparador">
+              <summary><FiLayers /> Comparador temporal e prévias</summary>
+              <div className="agua-disclosure__conteudo">
               {cenasFiltradas.length >= 2 ? (
                 <>
                   <div className="agua-comparador-controles agua-no-print">
@@ -1205,23 +1213,22 @@ export default function AguaObservatorio() {
                     </div>
                   )}
                   <div className="agua-comparador-resultados">
-                    <div><span>Área na data A</span><strong>{cenaA ? formatarNumero(cenaA.areaHa, 2) + ' ha' : '—'}</strong></div>
-                    <div><span>Área na data B</span><strong>{cenaB ? formatarNumero(cenaB.areaHa, 2) + ' ha' : '—'}</strong></div>
-                    <div>
-                      <span>{comparacaoEmRevisao ? 'Diferença aritmética · em revisão' : 'Variação da área mapeada'}</span>
-                      <strong className={comparacaoEmRevisao || diferencaArea === null
-                        ? undefined
-                        : diferencaArea < 0 ? 'agua-valor-negativo' : 'agua-valor-positivo'}>
-                        {diferencaArea === null ? '—' : (diferencaArea > 0 ? '+' : '') + formatarNumero(diferencaArea, 2) + ' ha'}
-                      </strong>
+                    <div className="agua-comparador-absoluto">
+                      <span>{comparacaoEmRevisao ? 'Diferença em revisão' : 'Diferença de área · B − A'}</span>
+                      <strong>{diferencaArea === null ? '—' : (diferencaArea > 0 ? '+' : '') + formatarNumero(diferencaArea, 2) + ' ha'}</strong>
                     </div>
+                    <div><span>Área na referência A</span><strong>{cenaA ? formatarNumero(cenaA.areaHa, 2) + ' ha' : '—'}</strong></div>
+                    <div><span>Área na referência B</span><strong>{cenaB ? formatarNumero(cenaB.areaHa, 2) + ' ha' : '—'}</strong></div>
                     <div>
-                      <span>Variação percentual</span>
+                      <span>Variação percentual · base A</span>
                       <strong>{comparacaoEmRevisao ? 'Em revisão' : variacaoPercentual === null
                         ? '—'
                         : (variacaoPercentual > 0 ? '+' : '') + formatarNumero(variacaoPercentual, 1) + '%'}</strong>
                     </div>
                   </div>
+                  {variacaoPercentual !== null && !comparacaoEmRevisao && (
+                    <p className="agua-nota-curta">Use a diferença em hectares como referência. Uma área inicial próxima de zero pode produzir uma variação percentual muito grande.</p>
+                  )}
                   {cenaA && cenaB && cenaA.satelite !== cenaB.satelite && (
                     <div className="agua-mensagem-importacao">
                       <FiAlertCircle /> A comparação usa sensores diferentes. Sentinel-2 e Landsat têm resoluções espaciais distintas; interprete a diferença com cautela e prefira comparar cenas do mesmo sensor.
@@ -1249,15 +1256,21 @@ export default function AguaObservatorio() {
                   <p>Escolha uma fonte que tenha pelo menos duas cenas ou dois anos registrados. Comparações entre sensores diferentes não são misturadas automaticamente.</p>
                 </div>
               )}
-            </section>
+              </div>
+            </details>
+            <details className="agua-disclosure agua-metodologia">
+              <summary><FiInfo /> Como interpretar os dados e suas limitações {seriePublicada && <span>· Série MapBiomas carregada</span>}</summary>
+              <p>MapBiomas Água, Coleção 5 (1985–2025; 30 m): na Caatinga, a classe anual considera água detectada em pelo menos seis meses. O valor representa a área classificada como água dentro do polígono original de 411 vértices. Ausência de pixels classificados não comprova seca; a geometria pode deixar de fora água de cheias históricas. A data de 31/12 indica o ano de referência, não uma imagem daquele dia. A série não mede volume nem nível. <a href="https://brasil.mapbiomas.org/iniciativas-e-produtos/agua/mapeamento-anual/superficie-de-agua-anual/" target="_blank" rel="noreferrer">Método e fonte MapBiomas <FiExternalLink /></a>.</p>
+              <p>Sentinel-2 e Landsat: cada registro é uma cena independente e a área é a soma dos pixels válidos com NDWI &gt; 0, um limiar experimental ainda sem validação de campo. O filtro de nuvens (até 60%) é informado para a cena inteira; a máscara também exige ao menos 85% de cobertura válida da área. Esses controles não eliminam erros por sombra, solo úmido, vegetação aquática, turbidez ou mistura de pixels. Sentinel-2 usa 10 m e Landsat 30 m; diferenças entre sensores e cenas do mesmo dia não devem ser interpretadas diretamente como mudança real. Estes valores não indicam nível nem volume e precisam de validação local e curva cota-área-volume para esse tipo de estimativa.</p>
+            </details>
           </>
         )}
 
         {aba === 'evaporacao' && (
           <>
             <TituloSecao
-              titulo="Evaporação e perdas"
-              descricao="Estimativa meteorológica exploratória de água livre e conversões em volume."
+              titulo="Evaporação potencial"
+              descricao="Estimativa modelada de água livre · exploratória e sem calibração local."
             />
             <section className="agua-painel agua-evap-automatica">
               <div className="agua-painel__cabecalho">
@@ -1371,8 +1384,9 @@ export default function AguaObservatorio() {
                     }}>Tentar novamente</button>
                 </div>
               )}
-              <div className="agua-evap-auto-nota">
-                <FiInfo />
+              <details className="agua-disclosure">
+                <summary><FiInfo /> Método Priestley–Taylor e limitações</summary>
+                <div className="agua-disclosure__conteudo">
                 <p>Modelo experimental de radiação: Priestley–Taylor α = 1,26;
                   albedo de água assumido = 0,08; variação do calor armazenado na água
                   assumida nula; radiação líquida aproximada usando parametrização FAO-56.
@@ -1382,7 +1396,8 @@ export default function AguaObservatorio() {
                   não uma estação no açude. <strong>Não divulgar como perda real medida.</strong>
                   {' '}<a href="https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/evaporation-and-transpiration/priestley-taylor-method"
                     target="_blank" rel="noreferrer">Método e limitações <FiExternalLink /></a></p>
-              </div>
+                </div>
+              </details>
               <div className="agua-evap-auto-estacao">
                 <FiRadio /> Estação local: integração futura, após instalação e validação das leituras.
               </div>
@@ -1589,7 +1604,7 @@ export default function AguaObservatorio() {
               <Indicador titulo="Precipitação atual" valor={formatarNumero(current?.precipitation, 1)} unidade="mm" nota="Acumulado horário informado" tom="azul" />
             </section>
 
-            <section className="agua-grade-visao">
+            <section className="agua-meteo-analise">
               <article className="agua-painel">
                 <div className="agua-painel__cabecalho">
                   <div><h3>Temperatura nas últimas 24 horas</h3><p>Série horária estimada pelo modelo meteorológico.</p></div>
@@ -1616,19 +1631,13 @@ export default function AguaObservatorio() {
                 </div>
               </article>
 
-              <article className="agua-painel agua-estacao-status">
-                <div className="agua-painel__cabecalho">
-                  <div><h3>Estação meteorológica</h3><p>Integração preparada para a futura instalação.</p></div>
-                  <span className="agua-status agua-status--pendente">Aguardando implantação</span>
+              <details className="agua-disclosure">
+                <summary><FiRadio /> Estação meteorológica <span className="agua-status agua-status--pendente">Aguardando implantação</span></summary>
+                <div className="agua-disclosure__conteudo">
+                  <p>Recepção prevista para temperatura, umidade, vento, radiação solar, precipitação, pressão atmosférica e nível da água.</p>
+                  <p>Atualização automática após conexão do equipamento.</p>
                 </div>
-                <div className="agua-estacao-icone"><FiRadio /></div>
-                <strong>Estrutura de recepção prevista</strong>
-                <p>Temperatura, umidade, vento, radiação solar, precipitação, pressão atmosférica e nível da água.</p>
-                <div className="agua-estacao-rodape">
-                  <span>Atualização automática</span>
-                  <strong>Após conexão do equipamento</strong>
-                </div>
-              </article>
+              </details>
             </section>
 
             {atualizacaoMeteo && (
@@ -1647,7 +1656,7 @@ export default function AguaObservatorio() {
               <article className="agua-painel agua-relatorio-card">
                 <span className="agua-relatorio-icone"><FiFileText /></span>
                 <h3>Relatório técnico em PDF</h3>
-                <p>Documento A4 com boletim oficial, gráfico MapBiomas, satélites, chuva, evaporação, fontes e limitações. Selecione “Salvar como PDF” na janela de impressão.</p>
+                <p>Duas páginas A4 com indicadores, gráficos e fontes. Selecione “Salvar como PDF” na impressão.</p>
                 <button className="agua-botao agua-botao--primario agua-no-print" onClick={imprimirRelatorio}>
                   <FiDownload /> Preparar impressão / PDF
                 </button>
@@ -1655,35 +1664,42 @@ export default function AguaObservatorio() {
               <article className="agua-painel agua-relatorio-card">
                 <span className="agua-relatorio-icone"><FiDatabase /></span>
                 <h3>Série de área superficial</h3>
-                <p>Exporta os registros carregados, com data, área, fonte e identificação. Para o MapBiomas, a data marca o ano de referência, não uma cena de 31/12; a área corresponde à classe anual de água mapeada.</p>
+                <p>Registros carregados com data, área e fonte. Para o MapBiomas, a data identifica o ano da classificação anual.</p>
                 <button
                   className="agua-botao agua-botao--secundario agua-no-print"
                   onClick={() => cenas.length ? exportarCSV(cenas) : window.alert('Importe primeiro uma série de cenas processadas.')}
                 >
-                  <FiDownload /> Exportar CSV
+                  <FiDownload /> Exportar série CSV
                 </button>
                 <small>{cenas.length} registros disponíveis</small>
               </article>
             </section>
 
-            <section className="agua-painel">
-              <div className="agua-painel__cabecalho">
-                <div><h3>Conteúdo e rastreabilidade</h3><p>O relatório identifica a origem e a condição de cada conjunto de dados.</p></div>
-              </div>
+            <details className="agua-disclosure">
+              <summary><FiDatabase /> Conteúdo e rastreabilidade</summary>
               <div className="agua-relatorio-lista">
                 <div><FiCheckCircle /><span><strong>Cadastro técnico</strong><small>Capacidade e características da ficha COGERH.</small></span></div>
                 <div><FiCloud /><span><strong>Meteorologia</strong><small>Estimativas Open-Meteo, com horário e coordenadas da consulta.</small></span></div>
                 <div><FiGlobe /><span><strong>Área superficial</strong><small>Cenas importadas, sensor, data, nuvens e método de classificação.</small></span></div>
                 <div><FiActivity /><span><strong>Evaporação</strong><small>Fórmula, parâmetros utilizados e distinção entre medição e estimativa.</small></span></div>
               </div>
-            </section>
+            </details>
 
+            <div className="agua-disclosure agua-previa-pdf">
+              <button type="button" className="agua-disclosure__controle agua-no-print"
+                aria-expanded={mostrarPreviaPdf} aria-controls="agua-previa-documento"
+                onClick={() => setMostrarPreviaPdf(valor => !valor)}>
+                <FiFileText /> Prévia do PDF
+              </button>
+              <div id="agua-previa-documento" className={mostrarPreviaPdf ? '' : 'agua-previa-pdf--recolhida'}>
             <AguaRelatorioTecnico
               cenas={cenas}
               meteorologia={meteorologia}
               meteorologiaHistorica={meteorologiaHistorica}
               atualizadoEm={atualizacaoMeteo}
             />
+              </div>
+            </div>
           </>
         )}
       </div>
