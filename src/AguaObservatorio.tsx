@@ -9,6 +9,8 @@ import {
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -48,6 +50,7 @@ import {
   type RespostaOpenMeteo
 } from './aguaMeteorologia';
 import { LEITURA_OFICIAL_SAO_JOSE_III } from './aguaOficial';
+import { calcularEstimativasOpenMeteo, METODO_EVAPORACAO } from './aguaEvaporacao';
 import 'leaflet/dist/leaflet.css';
 import './agua.css';
 
@@ -391,6 +394,7 @@ export default function AguaObservatorio() {
   const [fonteTanque, setFonteTanque] = useState('');
   const [fonteCoeficienteTanque, setFonteCoeficienteTanque] = useState('');
   const [cenaAreaId, setCenaAreaId] = useState('');
+  const [cenaAreaAutomaticaId, setCenaAreaAutomaticaId] = useState('');
   const [origemArea, setOrigemArea] = useState('');
   const [origemLamina, setOrigemLamina] = useState('');
 
@@ -527,6 +531,23 @@ export default function AguaObservatorio() {
         chuva: item.chuva
       }));
   }, [meteorologia]);
+
+  const estimativasAutomaticas = useMemo(
+    () => calcularEstimativasOpenMeteo(meteorologia, RESERVATORIO_PILOTO.latitude),
+    [meteorologia]
+  );
+  const ultimaEstimativaAutomatica = estimativasAutomaticas[estimativasAutomaticas.length - 1];
+  const somaLaminasAutomaticas = estimativasAutomaticas.reduce(
+    (soma, dia) => soma + dia.evaporacaoMmDia, 0
+  );
+  const mediaLaminasAutomaticas = estimativasAutomaticas.length
+    ? somaLaminasAutomaticas / estimativasAutomaticas.length : null;
+  const areaAutomaticaSelecionada = cenas.find(
+    cena => cena.id === cenaAreaAutomaticaId && cena.satelite === 'Sentinel-2'
+  );
+  const volumeAutomáticoM3Dia = ultimaEstimativaAutomatica && areaAutomaticaSelecionada
+    ? ultimaEstimativaAutomatica.evaporacaoMmDia * areaAutomaticaSelecionada.areaHa * 10
+    : null;
 
   const cenasFiltradas = useMemo(
     () => cenas.filter(cena => cena.satelite === filtroSatelite),
@@ -1193,9 +1214,107 @@ export default function AguaObservatorio() {
           <>
             <TituloSecao
               titulo="Evaporação e perdas"
-              descricao="Cenários de evaporação de água livre, com origem explícita dos parâmetros."
+              descricao="Estimativa meteorológica exploratória de água livre e conversões em volume."
             />
-            <div className="agua-evap-cuidado">
+            <section className="agua-painel agua-evap-automatica">
+              <div className="agua-painel__cabecalho">
+                <div>
+                  <h3><FiCloud /> Estimativa meteorológica · Open-Meteo</h3>
+                  <p>Últimos dias completos · {METODO_EVAPORACAO} · não calibrado para São José III.</p>
+                </div>
+                <span className="agua-status agua-status--pendente">
+                  {carregandoMeteo ? 'Consultando dados…'
+                    : estimativasAutomaticas.length ? 'Estimativa exploratória' : 'Dados insuficientes'}
+                </span>
+              </div>
+
+              {estimativasAutomaticas.length && ultimaEstimativaAutomatica ? (
+                <>
+                  <div className="agua-evap-auto-indicadores">
+                    <div><span>Último dia completo · {formatarData(ultimaEstimativaAutomatica.data)}</span>
+                      <strong>{formatarNumero(ultimaEstimativaAutomatica.evaporacaoMmDia, 2)} <small>mm/dia</small></strong></div>
+                    <div><span>Média dos {estimativasAutomaticas.length} dias disponíveis</span>
+                      <strong>{formatarNumero(mediaLaminasAutomaticas, 2)} <small>mm/dia</small></strong></div>
+                    <div><span>Lâmina potencial acumulada · {estimativasAutomaticas.length} dias</span>
+                      <strong>{formatarNumero(somaLaminasAutomaticas, 2)} <small>mm</small></strong></div>
+                  </div>
+                  <div className="agua-evap-auto-grafico">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={estimativasAutomaticas.map(item => ({
+                        dia: formatarData(item.data).slice(0, 5),
+                        mm: Number(item.evaporacaoMmDia.toFixed(3))
+                      }))} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
+                        <CartesianGrid stroke="#E8EFF5" strokeDasharray="3 4" vertical={false} />
+                        <XAxis dataKey="dia" axisLine={false} tickLine={false}
+                          tick={{ fill: '#8193A4', fontSize: 10 }} />
+                        <YAxis axisLine={false} tickLine={false} width={54}
+                          tick={{ fill: '#8193A4', fontSize: 10 }} unit=" mm" />
+                        <Tooltip formatter={(v: unknown) =>
+                          [formatarNumero(Number(v), 2) + ' mm/dia', 'Evaporação potencial']} />
+                        <Bar dataKey="mm" fill="#168FC4" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="agua-evap-auto-area">
+                    <label>Converter uma lâmina diária em volume usando área Sentinel-2 (opcional)
+                      <select className="agua-seletor" value={cenaAreaAutomaticaId}
+                        onChange={event => setCenaAreaAutomaticaId(event.target.value)}>
+                        <option value="">Sem área selecionada · apresentar somente mm/dia</option>
+                        {cenas.filter(cena => cena.satelite === 'Sentinel-2' &&
+                          cena.areaHa > 0 && (cena.coberturaValidaPct === null ||
+                            cena.coberturaValidaPct >= 85))
+                          .sort((a, b) => b.data.localeCompare(a.data))
+                          .map(cena => <option key={cena.id} value={cena.id}>
+                            {formatarData(cena.data)} · {formatarNumero(cena.areaHa, 2)} ha · NDWI preliminar
+                          </option>)}
+                      </select>
+                    </label>
+                    {volumeAutomáticoM3Dia !== null && areaAutomaticaSelecionada ? (
+                      <div className="agua-evap-auto-volume">
+                        <span>Volume equivalente no último dia · área constante de
+                          {' '}{formatarNumero(areaAutomaticaSelecionada.areaHa, 2)} ha</span>
+                        <strong>{formatarNumero(volumeAutomáticoM3Dia, 0)} m³/dia</strong>
+                        <small>Simulação de conversão, não medição volumétrica.
+                          Área Sentinel-2 de {formatarData(areaAutomaticaSelecionada.data)}; pode não
+                          corresponder ao dia da meteorologia.</small>
+                      </div>
+                    ) : (
+                      <p>Sem área vinculada, não atribuímos um volume ao reservatório.</p>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="agua-vazio agua-vazio--compacto">
+                  <FiCloud />
+                  <strong>{carregandoMeteo ? 'Consultando dados meteorológicos…'
+                    : 'Dias completos indisponíveis para esta estimativa'}</strong>
+                  <p>{erroMeteo || 'A estimativa exige temperatura, umidade, radiação solar, elevação modelada e pelo menos 22 horas válidas por dia. Não preenchemos dados ausentes com valores fictícios.'}</p>
+                  <button className="agua-botao agua-botao--secundario" type="button"
+                    disabled={carregandoMeteo}
+                    onClick={() => {
+                      setCarregandoMeteo(true); setErroMeteo(null);
+                      setSolicitarAtualizacao(v => v + 1);
+                    }}>Tentar novamente</button>
+                </div>
+              )}
+              <div className="agua-evap-auto-nota">
+                <FiInfo />
+                <p>Modelo experimental de radiação: Priestley–Taylor α = 1,26;
+                  albedo de água assumido = 0,08; variação do calor armazenado na água
+                  assumida nula; radiação líquida aproximada usando parametrização FAO-56.
+                  Não usa ET₀, não considera adequadamente vento quente e advecção,
+                  e ainda não foi calibrado localmente. A fonte é um modelo meteorológico
+                  regional, não uma estação no açude. <strong>Não divulgar como perda real medida.</strong>
+                  {' '}<a href="https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/evaporation-and-transpiration/priestley-taylor-method"
+                    target="_blank" rel="noreferrer">Método e limitações <FiExternalLink /></a></p>
+              </div>
+              <div className="agua-evap-auto-estacao">
+                <FiRadio /> Estação local: integração futura, após instalação e validação das leituras.
+              </div>
+            </section>
+            <details className="agua-evap-manual">
+              <summary><FiActivity /> Simulações manuais · lâmina informada ou Tanque Classe A</summary>
+              <div className="agua-evap-cuidado">
               <FiInfo />
               <span><strong>Simulação exploratória, não medição do açude.</strong>{' '}
                 O painel não estima automaticamente a evaporação real. Os resultados
@@ -1374,6 +1493,7 @@ export default function AguaObservatorio() {
                 </div>
               </aside>
             </section>
+            </details>
           </>
         )}
 
