@@ -47,6 +47,7 @@ import {
 } from './aguaDados';
 import {
   consultarMeteorologiaReservatorio,
+  consultarEvaporacaoHistorica,
   type RespostaOpenMeteo
 } from './aguaMeteorologia';
 import { LEITURA_OFICIAL_SAO_JOSE_III } from './aguaOficial';
@@ -370,6 +371,8 @@ function TituloSecao({
 export default function AguaObservatorio() {
   const [aba, setAba] = useState<AbaAgua>('visao');
   const [meteorologia, setMeteorologia] = useState<RespostaOpenMeteo | null>(null);
+  const [meteorologiaHistorica, setMeteorologiaHistorica] = useState<RespostaOpenMeteo | null>(null);
+  const [erroHistoricoEvaporacao, setErroHistoricoEvaporacao] = useState<string | null>(null);
   const [carregandoMeteo, setCarregandoMeteo] = useState(true);
   const [erroMeteo, setErroMeteo] = useState<string | null>(null);
   const [atualizacaoMeteo, setAtualizacaoMeteo] = useState<string | null>(null);
@@ -483,6 +486,10 @@ export default function AguaObservatorio() {
     let ativo = true;
 
     async function carregar() {
+      setErroMeteo(null);
+      setErroHistoricoEvaporacao(null);
+      setMeteorologia(null);
+      setMeteorologiaHistorica(null);
       try {
         const dados = await consultarMeteorologiaReservatorio(controlador.signal);
         if (!ativo) return;
@@ -495,6 +502,21 @@ export default function AguaObservatorio() {
             ? erro.message
             : 'Não foi possível carregar os dados meteorológicos.'
         );
+        // A consulta histórica é independente do forecast. Quando o serviço
+        // principal retorna 503, ainda podemos apresentar reanálise
+        // meteorológica devidamente datada, mas NÃO dados medidos no açude.
+        try {
+          const arquivo = await consultarEvaporacaoHistorica(controlador.signal);
+          if (!ativo || controlador.signal.aborted) return;
+          setMeteorologiaHistorica(arquivo);
+        } catch (erroArquivo) {
+          if (!ativo || controlador.signal.aborted) return;
+          setErroHistoricoEvaporacao(
+            erroArquivo instanceof Error
+              ? erroArquivo.message
+              : 'Não foi possível consultar o arquivo histórico.'
+          );
+        }
       } finally {
         if (ativo) setCarregandoMeteo(false);
       }
@@ -532,9 +554,12 @@ export default function AguaObservatorio() {
       }));
   }, [meteorologia]);
 
+  const fonteHistoricaEvaporacao = !meteorologia && Boolean(meteorologiaHistorica);
   const estimativasAutomaticas = useMemo(
-    () => calcularEstimativasOpenMeteo(meteorologia, RESERVATORIO_PILOTO.latitude),
-    [meteorologia]
+    () => calcularEstimativasOpenMeteo(
+      meteorologia || meteorologiaHistorica, RESERVATORIO_PILOTO.latitude
+    ),
+    [meteorologia, meteorologiaHistorica]
   );
   const ultimaEstimativaAutomatica = estimativasAutomaticas[estimativasAutomaticas.length - 1];
   const somaLaminasAutomaticas = estimativasAutomaticas.reduce(
@@ -1220,16 +1245,29 @@ export default function AguaObservatorio() {
               <div className="agua-painel__cabecalho">
                 <div>
                   <h3><FiCloud /> Estimativa meteorológica · Open-Meteo</h3>
-                  <p>Últimos dias completos · {METODO_EVAPORACAO} · não calibrado para São José III.</p>
+                  <p>{fonteHistoricaEvaporacao
+                      ? 'Arquivo histórico modelado, com atraso de disponibilidade'
+                      : 'Últimos dias completos'} · {METODO_EVAPORACAO} · não calibrado para São José III.</p>
                 </div>
                 <span className="agua-status agua-status--pendente">
                   {carregandoMeteo ? 'Consultando dados…'
-                    : estimativasAutomaticas.length ? 'Estimativa exploratória' : 'Dados insuficientes'}
+                    : estimativasAutomaticas.length
+                      ? fonteHistoricaEvaporacao ? 'Histórico · estimativa' : 'Estimativa exploratória'
+                      : 'Dados indisponíveis'}
                 </span>
               </div>
 
               {estimativasAutomaticas.length && ultimaEstimativaAutomatica ? (
                 <>
+                  {fonteHistoricaEvaporacao && (
+                    <div className="agua-evap-fonte-historica">
+                      <FiInfo />
+                      <span>O serviço de meteorologia recente está indisponível.
+                        Exibindo <strong>reanálise histórica modelada da Open-Meteo</strong>,
+                        não dados da estação ou medições em tempo real.
+                        A última data disponível está identificada abaixo.</span>
+                    </div>
+                  )}
                   <div className="agua-evap-auto-indicadores">
                     <div><span>Último dia completo · {formatarData(ultimaEstimativaAutomatica.data)}</span>
                       <strong>{formatarNumero(ultimaEstimativaAutomatica.evaporacaoMmDia, 2)} <small>mm/dia</small></strong></div>
@@ -1288,7 +1326,9 @@ export default function AguaObservatorio() {
                   <FiCloud />
                   <strong>{carregandoMeteo ? 'Consultando dados meteorológicos…'
                     : 'Dias completos indisponíveis para esta estimativa'}</strong>
-                  <p>{erroMeteo || 'A estimativa exige temperatura, umidade, radiação solar, elevação modelada e pelo menos 22 horas válidas por dia. Não preenchemos dados ausentes com valores fictícios.'}</p>
+                  <p>{erroMeteo
+                    ? erroMeteo + (erroHistoricoEvaporacao ? ' Alternativa histórica: ' + erroHistoricoEvaporacao : '')
+                    : 'A estimativa exige temperatura, umidade, radiação solar, elevação modelada e pelo menos 22 horas válidas por dia. Não preenchemos dados ausentes com valores fictícios.'}</p>
                   <button className="agua-botao agua-botao--secundario" type="button"
                     disabled={carregandoMeteo}
                     onClick={() => {
@@ -1304,7 +1344,8 @@ export default function AguaObservatorio() {
                   assumida nula; radiação líquida aproximada usando parametrização FAO-56.
                   Não usa ET₀, não considera adequadamente vento quente e advecção,
                   e ainda não foi calibrado localmente. A fonte é um modelo meteorológico
-                  regional, não uma estação no açude. <strong>Não divulgar como perda real medida.</strong>
+                  regional (previsão ou reanálise histórica, identificada conforme disponibilidade),
+                  não uma estação no açude. <strong>Não divulgar como perda real medida.</strong>
                   {' '}<a href="https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/evaporation-and-transpiration/priestley-taylor-method"
                     target="_blank" rel="noreferrer">Método e limitações <FiExternalLink /></a></p>
               </div>
