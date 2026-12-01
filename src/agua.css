@@ -158,6 +158,24 @@
 .agua-previa-metadados code { display: block; overflow-wrap: anywhere; color: #647E94; font-size: 9px; line-height: 1.45; }
 .agua-previa-consulta { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 12px; color: #168FC4; font-size: 10px; font-weight: 650; text-decoration: none; }
 .agua-previa-consulta:hover { text-decoration: underline; }
+
+/* Indicadores científicos: não substituem nem alteram as cenas originais. */
+.agua-auditoria-alerta, .agua-previa-auditoria {
+  display: flex; align-items: flex-start; gap: 8px;
+  color: #795E37; background: #FCF9F3;
+  border: 1px solid #E7DAC8; border-radius: 9px;
+  padding: 10px 12px; font-size: 10px; line-height: 1.6;
+}
+.agua-auditoria-alerta { margin: 4px 0 11px; }
+.agua-auditoria-alerta svg, .agua-previa-auditoria svg {
+  flex: 0 0 auto; margin-top: 1px; font-size: 13px;
+}
+.agua-auditoria-alerta strong { font-weight: 750; }
+.agua-auditoria-alerta a { display: inline-flex; gap: 4px; align-items: center;
+  margin-left: 5px; color: #176F99; font-weight: 700; }
+.agua-previa-auditoria { border-radius: 0; border-left: 0; border-right: 0;
+  padding: 9px 11px; background: #FFFBF5; }
+
 .agua-previa-nota { border-top: 1px solid #EDF2F6; line-height: 1.55; }
 .agua-previa-legenda { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 9px 11px; border-top: 1px solid #EDF2F6; background: #FFFFFF; }
 .agua-previa-legenda > span { display: inline-flex; align-items: center; gap: 6px; color: #657D91; font-size: 9px; line-height: 1.4; }
