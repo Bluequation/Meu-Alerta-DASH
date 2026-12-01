@@ -51,6 +51,7 @@ import {
   type RespostaOpenMeteo
 } from './aguaMeteorologia';
 import { LEITURA_OFICIAL_SAO_JOSE_III } from './aguaOficial';
+import AguaChuvaSuperficie from './AguaChuvaSuperficie';
 import { calcularEstimativasOpenMeteo, METODO_EVAPORACAO } from './aguaEvaporacao';
 import 'leaflet/dist/leaflet.css';
 import './agua.css';
@@ -1170,6 +1171,8 @@ export default function AguaObservatorio() {
                 <span>{filtroSatelite === 'MapBiomas Água' ? 'Classificação anual · hectares (ha)' : 'Área por cena · hectares (ha)'}</span>
               </div>
             </section>
+
+            <AguaChuvaSuperficie cenas={cenas} />
 
             <section className="agua-painel">
               <div className="agua-painel__cabecalho">
