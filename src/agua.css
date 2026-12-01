@@ -207,6 +207,11 @@
 .agua-evap-auto-volume span { color:#7D90A2; font-size:10px; }
 .agua-evap-auto-volume strong { font-size:22px; color:#168FC4; }
 .agua-evap-auto-volume small { font-size:10px; color:#8898A7; line-height:1.55; }
+.agua-evap-auto-volume strong small { font-size:11px; color:#7E93A5; font-weight:600; }
+.agua-evap-defasagem { display:flex; align-items:flex-start; gap:8px; margin-top:8px; padding:10px 11px; border:1px solid #E4EAF0; border-radius:8px; background:#F6F9FB; color:#698198; font-size:10px; line-height:1.6; }
+.agua-evap-defasagem svg { flex:0 0 auto; font-size:13px; margin-top:1px; }
+.agua-evap-defasagem--alerta { border-color:#E7DAC8; background:#FCF8F2; color:#82673E; }
+.agua-evap-defasagem--alerta svg { color:#AC7A36; }
 .agua-evap-auto-nota { display:flex; align-items:flex-start; gap:9px; color:#6D8395; background:#F5F8FB; border-radius:9px; padding:11px 13px; font-size:10px; line-height:1.65; }
 .agua-evap-auto-nota svg { flex:0 0 auto; color:#168FC4; font-size:15px; }
 .agua-evap-auto-nota p { margin:0; }
