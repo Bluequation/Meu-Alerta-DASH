@@ -84,8 +84,8 @@ function GraficoAnual({ cenas }: { cenas: CenaSuperficie[] }) {
 
   const marcadores = Array.from(new Set([
     menorAno,
-    Math.ceil(menorAno / 10) * 10,
-    Math.floor(maiorAno / 10) * 10,
+    ...Array.from({length: Math.floor(maiorAno / 5) - Math.ceil(menorAno / 5) + 1},
+      (_, i) => (Math.ceil(menorAno / 5) + i) * 5),
     maiorAno
   ])).sort((a, b) => a - b).filter(ano => ano >= menorAno && ano <= maiorAno);
 
@@ -107,10 +107,65 @@ function GraficoAnual({ cenas }: { cenas: CenaSuperficie[] }) {
         strokeLinecap="round" strokeLinejoin="round"/>
       {pontos.map(([px, py], i) =>
         <circle key={serie[i].id} cx={px} cy={py} r="2.2" fill="#168FC4"/>)}
-      {marcadores.map(ano => <text key={ano} x={x(ano)} y={168}
-        textAnchor="middle" fill="#8497A8" fontSize="11">{ano}</text>)}
+      {marcadores.map(ano => <g key={ano}>
+        <line x1={x(ano)} x2={x(ano)} y1={topo + altura} y2={topo + altura + 4}
+          stroke="#B9CDDA" />
+        <text x={x(ano)} y={168} textAnchor="middle" fill="#647F94"
+          fontSize="11">{ano}</text>
+      </g>)}
     </svg>
   );
+}
+
+
+/** Colunas de chuva e pontos de área em escalas independentes.
+ * Ausência de ponto significa ausência de cena, nunca área zero.
+ * Não ligar os pontos: são observações discretas, sem inferência causal. */
+function GraficoChuvaArea({ serie }: {
+  serie: ReturnType<typeof cruzarChuvaEArea>
+}) {
+  if (!serie.length) return null;
+  const largura = 690, esquerda = 38, direita = 40, topo = 17, altura = 88;
+  const plot = largura - esquerda - direita;
+  const passo = plot / serie.length;
+  const maxChuva = Math.max(10, ...serie.map(m => m.chuvaMm ?? 0)) * 1.12;
+  const areas = serie.flatMap(m => m.areaHa === null ? [] : [m.areaHa]);
+  const maxArea = Math.max(10, ...areas) * 1.12;
+  const eixoChuva = (mm: number) => topo + altura - (mm / maxChuva) * altura;
+  const eixoArea = (ha: number) => topo + altura - (ha / maxArea) * altura;
+  return <figure className="agua-rel-doc-comparacao">
+    <svg viewBox="0 0 690 145" role="img"
+      aria-label="Chuva mensal modelada em colunas e áreas Sentinel-2 disponíveis em pontos, com escalas diferentes">
+      {[0, 0.5, 1].map(f => <g key={f}>
+        <line x1={esquerda} x2={largura-direita} y1={eixoChuva(maxChuva*f)}
+          y2={eixoChuva(maxChuva*f)} stroke="#DFE9F0" strokeDasharray="3 4"/>
+        <text x={esquerda-6} y={eixoChuva(maxChuva*f)+3} textAnchor="end"
+          fill="#617B8F" fontSize="9">{numero(maxChuva*f,0)}</text>
+        <text x={largura-direita+6} y={eixoArea(maxArea*f)+3}
+          fill="#617B8F" fontSize="9">{numero(maxArea*f,0)}</text>
+      </g>)}
+      {serie.map((mes,i) => {
+        const cx = esquerda + passo * (i+0.5);
+        const valor = mes.chuvaMm;
+        return <g key={mes.periodo}>
+          {valor !== null ? <rect x={cx-passo*.28} y={eixoChuva(valor)}
+            width={passo*.56} height={topo+altura-eixoChuva(valor)}
+            rx="2" fill="#A9D5E6"/> : null}
+          {mes.areaHa !== null ? <circle cx={cx} cy={eixoArea(mes.areaHa)}
+            r="3.6" fill="#087BAE" stroke="#FFFFFF" strokeWidth="1.2"/> : null}
+          <text x={cx} y="121" textAnchor="middle" fill="#617B8F" fontSize="9">
+            {mes.rotulo.split('/')[0]}</text>
+        </g>;
+      })}
+      <text x={esquerda} y="10" fill="#62869B" fontSize="9">Chuva (mm)</text>
+      <text x={largura-direita} y="10" textAnchor="end" fill="#087BAE"
+        fontSize="9">Área (ha)</text>
+    </svg>
+    <figcaption><span className="agua-rel-doc-legenda-chuva"/> Chuva mensal modelada
+      <span className="agua-rel-doc-legenda-area"/> Área Sentinel-2 (mediana mensal, quando disponível)
+      <em>Escalas independentes · sem extrapolação dos meses sem cena</em>
+    </figcaption>
+  </figure>;
 }
 
 function iniciarPeriodoRelatorio(): string {
@@ -292,13 +347,14 @@ export default function AguaRelatorioTecnico({
               <div><span>Meses com chuva e área</span><strong>{chuvaPareada.length}</strong></div>
               <div><span>Soma de meses completos*</span><strong>{numero(chuvaTotalMesesCompletos, 1)} mm</strong></div>
             </div>
+            <GraficoChuvaArea serie={serieChuva}/>
             <table className="agua-rel-doc-tabela">
               <thead><tr><th>Período</th><th>Chuva (mm)</th><th>Área Sentinel-2 (ha)</th><th>Cenas/datas</th></tr></thead>
               <tbody>{serieChuva.map(item => <tr key={item.periodo}>
                 <td>{item.rotulo}</td>
                 <td>{item.chuvaMm === null ? 'Incompleto' : numero(item.chuvaMm, 1)}</td>
                 <td>{numero(item.areaHa, 2)}</td>
-                <td>{item.cenas ? item.cenas + ' data(s)' : 'Sem cena'}</td>
+                <td>{item.cenas ? item.cenas + (item.cenas === 1 ? ' data' : ' datas') : 'Sem cena'}</td>
               </tr>)}</tbody>
             </table>
             <p className="agua-rel-doc-fonte">* Somatório apenas dos meses
