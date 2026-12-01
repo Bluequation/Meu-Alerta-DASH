@@ -280,8 +280,18 @@ function PreviaCena({
       {cenaEmRevisao(cena) && (
         <div className="agua-previa-auditoria">
           <FiAlertCircle />
-          <span>Área NDWI em revisão científica: a auditoria identificou divergências relevantes.
-            A imagem RGB não confirma a área calculada.</span>
+          <span>Área NDWI em revisão científica: o diagnóstico encontrou divergências
+            entre índices espectrais e indicadores de qualidade. A prévia RGB não
+            valida a área calculada.
+            {cena?.cenaId === 'LC09_218063_20231117' && (
+              <> Nesta cena, 80,12% dos pixels de referência tiveram aerossol alto
+              e 88,58% foram sinalizados como água pelo QA_PIXEL.</>
+            )}
+            {cena?.cenaId === 'LC08_218063_20251130' && (
+              <> Nesta cena, 98,62% dos pixels de referência tiveram aerossol alto
+              e 84,98% foram sinalizados como água pelo QA_PIXEL.</>
+            )}
+            {' '}Esses indicadores são automatizados e não constituem validação de campo.</span>
         </div>
       )}
       {cena && (
@@ -1185,8 +1195,11 @@ export default function AguaObservatorio() {
                       <span><strong>Comparação preliminar — cena Landsat em revisão.</strong>{' '}
                         Os valores numéricos foram preservados, mas a diferença calculada
                         não deve ser interpretada como alteração real do açude sem validação.
-                        <a href={caminhoPublico('data/cuidai-agua-auditoria-landsat-ndwi-mndwi.csv')}
-                          target="_blank" rel="noreferrer">Ver auditoria NDWI/MNDWI <FiExternalLink /></a>
+                        {' '}<a href={caminhoPublico('data/cuidai-agua-diagnostico-espectral-landsat-2023-2025.csv')}
+                          target="_blank" rel="noreferrer">Consultar diagnóstico espectral (CSV) <FiExternalLink /></a>
+                        {' '}<a
+                          href="https://github.com/Bluequation/MeuAlertaDASH/blob/feat/cuidai-agua-sao-jose-iii/docs/agua/diagnostico-espectral-landsat-2023-2025.md"
+                          target="_blank" rel="noreferrer">Relatório técnico <FiExternalLink /></a>
                       </span>
                     </div>
                   )}
