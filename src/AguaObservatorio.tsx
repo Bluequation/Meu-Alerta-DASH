@@ -570,6 +570,14 @@ export default function AguaObservatorio() {
   const areaAutomaticaSelecionada = cenas.find(
     cena => cena.id === cenaAreaAutomaticaId && cena.satelite === 'Sentinel-2'
   );
+  const diferencaDiasAreaEvaporacao = ultimaEstimativaAutomatica && areaAutomaticaSelecionada
+    ? Math.round((Date.parse(ultimaEstimativaAutomatica.data + 'T12:00:00Z') -
+      Date.parse(areaAutomaticaSelecionada.data + 'T12:00:00Z')) / 86400000)
+    : null;
+  // A janela de 7 dias é apenas um aviso de compatibilidade temporal,
+  // NÃO um critério científico de validação da área Sentinel-2.
+  const areaForaDaJanela = diferencaDiasAreaEvaporacao !== null &&
+    Math.abs(diferencaDiasAreaEvaporacao) > 7;
   const volumeAutomáticoM3Dia = ultimaEstimativaAutomatica && areaAutomaticaSelecionada
     ? ultimaEstimativaAutomatica.evaporacaoMmDia * areaAutomaticaSelecionada.areaHa * 10
     : null;
@@ -1309,12 +1317,28 @@ export default function AguaObservatorio() {
                     </label>
                     {volumeAutomáticoM3Dia !== null && areaAutomaticaSelecionada ? (
                       <div className="agua-evap-auto-volume">
-                        <span>Volume equivalente no último dia · área constante de
-                          {' '}{formatarNumero(areaAutomaticaSelecionada.areaHa, 2)} ha</span>
-                        <strong>{formatarNumero(volumeAutomáticoM3Dia, 0)} m³/dia</strong>
-                        <small>Simulação de conversão, não medição volumétrica.
-                          Área Sentinel-2 de {formatarData(areaAutomaticaSelecionada.data)}; pode não
-                          corresponder ao dia da meteorologia.</small>
+                        <span>{areaForaDaJanela
+                          ? 'Cenário hipotético, NÃO volume atribuído ao dia'
+                          : 'Volume equivalente preliminar · área considerada constante'}
+                          {' · '}{formatarNumero(areaAutomaticaSelecionada.areaHa, 2)} ha</span>
+                        <strong>{formatarNumero(volumeAutomáticoM3Dia, 0)} m³/dia
+                          {areaForaDaJanela && <small> no cenário</small>}</strong>
+                        {diferencaDiasAreaEvaporacao !== null && diferencaDiasAreaEvaporacao !== 0 && (
+                          <div className={areaForaDaJanela
+                            ? 'agua-evap-defasagem agua-evap-defasagem--alerta'
+                            : 'agua-evap-defasagem'}>
+                            <FiAlertCircle />
+                            <span>A área Sentinel-2 é de {formatarData(areaAutomaticaSelecionada.data)},
+                              {' '}{Math.abs(diferencaDiasAreaEvaporacao)} dia(s)
+                              {' '}{diferencaDiasAreaEvaporacao > 0 ? 'antes' : 'depois'}
+                              {' '}da estimativa de {formatarData(ultimaEstimativaAutomatica!.data)}.
+                              {areaForaDaJanela
+                                ? ' As datas estão muito afastadas para apresentar este volume como perda estimada nesse dia.'
+                                : ' Mesmo com datas próximas, a classificação de área ainda é experimental.'}</span>
+                          </div>
+                        )}
+                        <small>Conversão matemática sob hipótese de área constante;
+                          não é medição de volume evaporado nem balanço hídrico do açude.</small>
                       </div>
                     ) : (
                       <p>Sem área vinculada, não atribuímos um volume ao reservatório.</p>
