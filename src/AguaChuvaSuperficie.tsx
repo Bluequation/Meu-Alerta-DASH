@@ -223,11 +223,11 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
                   <XAxis dataKey="rotulo" tick={{ fill: '#8193A4', fontSize: 10 }}
                     tickLine={false} axisLine={false} minTickGap={14} />
                   <YAxis yAxisId="chuva" orientation="left" width={56}
-                    tick={{ fill: '#7CA4B7', fontSize: 10 }}
+                    tick={{ fill: '#276C8E', fontSize: 10 }}
                     tickLine={false} axisLine={false} tickFormatter={v => v + ' mm'}
                     domain={[0, 'auto']} />
                   <YAxis yAxisId="area" orientation="right" width={57}
-                    tick={{ fill: '#168FC4', fontSize: 10 }}
+                    tick={{ fill: '#143F76', fontSize: 10 }}
                     tickLine={false} axisLine={false} tickFormatter={v => v + ' ha'}
                     domain={[0, 'auto']} />
                   <Tooltip
@@ -238,16 +238,16 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
                     ]}
                   />
                   <Legend verticalAlign="top" height={34}
-                    wrapperStyle={{ fontSize: 10 }} />
+                    wrapperStyle={{ fontSize: 12 }} formatter={value => <span style={{ color: '#344F66' }}>{value}</span>} />
                   <Bar yAxisId="chuva" dataKey="chuvaMm"
-                    name="Chuva modelada mensal" fill="#A3CEDF"
+                    name="Chuva modelada mensal" fill="#388DB5"
                     maxBarSize={32} radius={[3, 3, 0, 0]} />
                   <Line yAxisId="area" dataKey="areaHa"
                     name="Área Sentinel-2 (mediana das aquisições)"
                     legendType="circle"
-                    stroke="#168FC4" strokeWidth={0}
-                    dot={{ r: 4, fill: '#168FC4', strokeWidth: 0 }}
-                    activeDot={{ r: 6, fill: '#168FC4', strokeWidth: 1, stroke: '#FFFFFF' }}
+                    stroke="#143F76" strokeWidth={0}
+                    dot={{ r: 4, fill: '#143F76', stroke: '#FFFFFF', strokeWidth: 1.2 }}
+                    activeDot={{ r: 6, fill: '#143F76', strokeWidth: 1, stroke: '#FFFFFF' }}
                     connectNulls={false}
                     isAnimationActive={false} />
                 </ComposedChart>

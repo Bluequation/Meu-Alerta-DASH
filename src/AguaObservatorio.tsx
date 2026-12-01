@@ -21,6 +21,9 @@ import {
 } from 'recharts';
 import {
   FiActivity,
+  FiBarChart2,
+  FiBox,
+  FiMap,
   FiAlertCircle,
   FiCalendar,
   FiCheckCircle,
@@ -243,8 +246,8 @@ function PreviaCena({
   return (
     <section className="agua-previa-cena">
       <div className="agua-previa-cena__topo">
-        <strong>{titulo}</strong>
-        <span>{cena ? rotuloCena(cena) : '—'}</span>
+        <span><strong>{titulo}</strong> · {cena ? rotuloCena(cena) : '—'}</span>
+        <strong>{cena ? formatarNumero(cena.areaHa, 2) + ' ha' : '—'}</strong>
       </div>
       {mostrarImagem ? (
         <figure className="agua-previa-figura">
@@ -295,8 +298,9 @@ function PreviaCena({
         </div>
       )}
       {cena && (
-        <div className="agua-previa-metadados">
-          <div><span>Área classificada</span><strong>{formatarNumero(cena.areaHa, 2)} ha</strong></div>
+        <details className="agua-previa-detalhes">
+          <summary>Dados da referência</summary>
+          <div className="agua-previa-metadados">
           <div><span>Fonte / resolução</span><strong>{cena.satelite} · {cena.resolucaoM ? cena.resolucaoM + ' m' : 'resolução n/i'}</strong></div>
           {cena.satelite !== 'MapBiomas Água' && (
             <>
@@ -305,7 +309,8 @@ function PreviaCena({
             </>
           )}
           <div className="agua-previa-metadados__id"><span>Identificador</span><code>{cena.cenaId || 'não informado'}</code></div>
-        </div>
+          </div>
+        </details>
       )}
       {cena && (
         <a
@@ -338,17 +343,19 @@ function Indicador({
   valor,
   unidade,
   nota,
+  icone,
   tom = 'azul'
 }: {
   titulo: string;
   valor: string;
   unidade?: string;
   nota: string;
+  icone?: ReactNode;
   tom?: 'azul' | 'neutro' | 'laranja';
 }) {
   return (
     <article className="agua-indicador">
-      <span className="agua-indicador__titulo">{titulo}</span>
+      <span className="agua-indicador__titulo">{icone}{titulo}</span>
       <div className={'agua-indicador__valor agua-indicador__valor--' + tom}>
         {valor}
         {unidade && <small>{unidade}</small>}
@@ -867,19 +874,19 @@ export default function AguaObservatorio() {
               acao={<a className="agua-link" href="#agua-fontes"><FiDatabase /> Fontes dos dados</a>} />
 
             <section className="agua-indicadores" aria-label="Indicadores do reservatório">
-              <Indicador titulo="Capacidade nominal" valor={formatarNumero(RESERVATORIO_PILOTO.capacidadeHm3, 2)} unidade="hm³" nota="Ficha técnica · COGERH" />
-              <Indicador titulo="Volume registrado" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} unidade="hm³"
+              <Indicador icone={<FiBox aria-hidden="true" />} titulo="Capacidade nominal" valor={formatarNumero(RESERVATORIO_PILOTO.capacidadeHm3, 2)} unidade="hm³" nota="Ficha técnica · COGERH" />
+              <Indicador icone={<FiDroplet aria-hidden="true" />} titulo="Volume registrado" valor={formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.volumeHm3, 2)} unidade="hm³"
                 nota={'Oficial histórico · ' + formatarData(LEITURA_OFICIAL_SAO_JOSE_III.data) + ' · ' + formatarNumero(LEITURA_OFICIAL_SAO_JOSE_III.percentual, 2) + '% da capacidade'} />
-              <Indicador titulo="Área superficial mais recente" valor={formatarNumero(cenaMaisRecente?.areaHa, 2)} unidade="ha"
+              <Indicador icone={<FiLayers aria-hidden="true" />} titulo="Área superficial mais recente" valor={formatarNumero(cenaMaisRecente?.areaHa, 2)} unidade="ha"
                 nota={cenaMaisRecente ? 'Sentinel-2 · ' + formatarData(cenaMaisRecente.data) + ' · NDWI experimental' : 'Sentinel-2 · Indisponível'} />
-              <Indicador titulo="Evaporação potencial" valor={formatarNumero(ultimaEstimativaAutomatica?.evaporacaoMmDia, 2)} unidade="mm/dia"
+              <Indicador icone={<FiSun aria-hidden="true" />} titulo="Evaporação potencial" valor={formatarNumero(ultimaEstimativaAutomatica?.evaporacaoMmDia, 2)} unidade="mm/dia"
                 nota={ultimaEstimativaAutomatica ? 'Estimativa modelada' + (fonteHistoricaEvaporacao ? ' histórica' : '') + ' · ' + formatarData(ultimaEstimativaAutomatica.data) : carregandoMeteo ? 'Consultando Open-Meteo' : 'Estimativa indisponível'} />
             </section>
 
             <section className="agua-grade-visao agua-visao-analitica">
               <article className="agua-painel">
                 <div className="agua-painel__cabecalho agua-painel__cabecalho--quebra">
-                  <div><h3>Histórico de água mapeada</h3><p>MapBiomas Água · classificação anual · 30 m</p></div>
+                  <div><h3 className="agua-titulo-ilustrado"><FiBarChart2 aria-hidden="true" />Histórico de água mapeada</h3><p>MapBiomas Água · classificação anual · 30 m</p></div>
                   <button type="button" className="agua-botao agua-botao--secundario" onClick={() => {
                     setFiltroSatelite('MapBiomas Água'); setAgrupamento('anual'); setAba('satelite');
                   }}>Analisar série</button>
@@ -902,7 +909,7 @@ export default function AguaObservatorio() {
               <article className="agua-painel agua-painel--mapa">
                 <div className="agua-painel__cabecalho">
                   <div>
-                    <h3>Localização do reservatório</h3>
+                    <h3 className="agua-titulo-ilustrado"><FiMap aria-hidden="true" />Localização do reservatório</h3>
                     <p>Ponto de referência geográfica do Açude São José III</p>
                   </div>
                   <span className="agua-mini-status"><FiMapPin /> Ipaporanga · CE</span>
@@ -944,11 +951,11 @@ export default function AguaObservatorio() {
             </section>
 
             <div className="agua-faixa-fontes" aria-label="Disponibilidade das fontes">
-              <span><strong>COGERH</strong> Oficial histórico</span>
-              <span><strong>Satélites</strong> {cenasSatelite ? cenasSatelite + ' cenas experimentais' : 'Indisponível'}</span>
-              <span><strong>MapBiomas</strong> {historicoAnual.length ? historicoAnual.length + ' anos' : 'Indisponível'}</span>
-              <span><strong>Open-Meteo</strong> {statusModelo}</span>
-              <span><strong>Estação</strong> Em implantação</span>
+              <span><FiDatabase aria-hidden="true" /><strong>COGERH</strong> Oficial histórico</span>
+              <span><FiGlobe aria-hidden="true" /><strong>Satélites</strong> {cenasSatelite ? cenasSatelite + ' cenas experimentais' : 'Indisponível'}</span>
+              <span><FiLayers aria-hidden="true" /><strong>MapBiomas</strong> {historicoAnual.length ? historicoAnual.length + ' anos' : 'Indisponível'}</span>
+              <span><FiCloud aria-hidden="true" /><strong>Open-Meteo</strong> {statusModelo}</span>
+              <span><FiRadio aria-hidden="true" /><strong>Estação</strong> Em implantação</span>
             </div>
             <details id="agua-fontes" className="agua-disclosure">
               <summary><FiDatabase /> Fontes e disponibilidade</summary>
@@ -1217,8 +1224,6 @@ export default function AguaObservatorio() {
                       <span>{comparacaoEmRevisao ? 'Diferença em revisão' : 'Diferença de área · B − A'}</span>
                       <strong>{diferencaArea === null ? '—' : (diferencaArea > 0 ? '+' : '') + formatarNumero(diferencaArea, 2) + ' ha'}</strong>
                     </div>
-                    <div><span>Área na referência A</span><strong>{cenaA ? formatarNumero(cenaA.areaHa, 2) + ' ha' : '—'}</strong></div>
-                    <div><span>Área na referência B</span><strong>{cenaB ? formatarNumero(cenaB.areaHa, 2) + ' ha' : '—'}</strong></div>
                     <div>
                       <span>Variação percentual · base A</span>
                       <strong>{comparacaoEmRevisao ? 'Em revisão' : variacaoPercentual === null
@@ -1240,6 +1245,17 @@ export default function AguaObservatorio() {
                   <div className="agua-comparador-imagens-status">
                     <FiImage /> {statusPreviews} · {Object.keys(imagensPublicadas).length || 'manifesto pendente'} vinculadas
                   </div>
+                  <svg width="0" height="0" aria-hidden="true" className="agua-filtro-classificacao">
+                    <defs>
+                      <filter id="agua-cor-classificada" colorInterpolationFilters="sRGB">
+                        {/* Isola o excesso de azul do WebP, preservando o fundo e o contorno. */}
+                        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.3 0 1.3 0 -0.1" result="classe" />
+                        <feFlood floodColor="#3981A3" />
+                        <feComposite in2="classe" operator="in" result="azul" />
+                        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="azul" /></feMerge>
+                      </filter>
+                    </defs>
+                  </svg>
                   <div className="agua-comparador-imagens">
                     {[{ cena: cenaA, titulo: 'Período A' }, { cena: cenaB, titulo: 'Período B' }].map(({ cena, titulo }) => {
                       const imagem = cena
@@ -1300,16 +1316,16 @@ export default function AguaObservatorio() {
                     </div>
                   )}
                   <div className="agua-evap-auto-indicadores">
-                    <div><span>Último dia completo · {formatarData(ultimaEstimativaAutomatica.data)}</span>
+                    <div><span><FiCalendar aria-hidden="true" />Último dia completo · {formatarData(ultimaEstimativaAutomatica.data)}</span>
                       <strong>{formatarNumero(ultimaEstimativaAutomatica.evaporacaoMmDia, 2)} <small>mm/dia</small></strong></div>
-                    <div><span>Média dos {estimativasAutomaticas.length} dias disponíveis</span>
+                    <div><span><FiActivity aria-hidden="true" />Média dos {estimativasAutomaticas.length} dias disponíveis</span>
                       <strong>{formatarNumero(mediaLaminasAutomaticas, 2)} <small>mm/dia</small></strong></div>
-                    <div><span>Lâmina potencial acumulada · {estimativasAutomaticas.length} dias</span>
+                    <div><span><FiLayers aria-hidden="true" />Lâmina potencial acumulada · {estimativasAutomaticas.length} dias</span>
                       <strong>{formatarNumero(somaLaminasAutomaticas, 2)} <small>mm</small></strong></div>
                   </div>
                   <div className="agua-evap-auto-grafico">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={estimativasAutomaticas.map(item => ({
+                      <BarChart barCategoryGap="30%" data={estimativasAutomaticas.map(item => ({
                         dia: formatarData(item.data).slice(0, 5),
                         mm: Number(item.evaporacaoMmDia.toFixed(3))
                       }))} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
@@ -1320,7 +1336,7 @@ export default function AguaObservatorio() {
                           tick={{ fill: '#8193A4', fontSize: 10 }} unit=" mm" />
                         <Tooltip formatter={(v: unknown) =>
                           [formatarNumero(Number(v), 2) + ' mm/dia', 'Evaporação potencial']} />
-                        <Bar dataKey="mm" fill="#168FC4" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                        <Bar dataKey="mm" fill="#338EB3" radius={[3, 3, 0, 0]} maxBarSize={20} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1613,13 +1629,19 @@ export default function AguaObservatorio() {
                 <div className="agua-grafico">
                   {serieMeteorologica.length ? (
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={serieMeteorologica} margin={{ top: 12, right: 18, left: 0, bottom: 4 }}>
+                      <AreaChart data={serieMeteorologica} margin={{ top: 12, right: 18, left: 0, bottom: 4 }}>
+                        <defs>
+                          <linearGradient id="agua-temperatura-24h" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#168FC4" stopOpacity={0.26} />
+                            <stop offset="100%" stopColor="#168FC4" stopOpacity={0.015} />
+                          </linearGradient>
+                        </defs>
                         <CartesianGrid stroke="#E8EFF5" strokeDasharray="3 4" vertical={false} />
                         <XAxis dataKey="horario" tick={{ fill: '#8292A3', fontSize: 10 }} axisLine={false} tickLine={false} />
                         <YAxis tick={{ fill: '#8292A3', fontSize: 11 }} axisLine={false} tickLine={false} unit=" °C" />
                         <Tooltip formatter={(valor: unknown) => [formatarNumero(Number(valor), 1) + ' °C', 'Temperatura']} />
-                        <Line type="monotone" dataKey="temperatura" stroke="#168FC4" strokeWidth={2.5} dot={false} connectNulls={false} />
-                      </LineChart>
+                        <Area type="monotone" fill="url(#agua-temperatura-24h)" fillOpacity={1} dataKey="temperatura" stroke="#168FC4" strokeWidth={2.5} dot={false} connectNulls={false} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   ) : (
                     <div className="agua-vazio"><FiCloud /><strong>{carregandoMeteo ? 'Carregando meteorologia…' : 'Série horária indisponível'}</strong></div>
