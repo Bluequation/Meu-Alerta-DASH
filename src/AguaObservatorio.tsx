@@ -615,6 +615,7 @@ export default function AguaObservatorio() {
       }];
     }).sort((a, b) => a.landsatData.localeCompare(b.landsatData));
   }, [cenas]);
+  const comparacaoEmRevisao = cenaEmRevisao(cenaA) || cenaEmRevisao(cenaB);
   const diferencaArea = cenaA && cenaB
     ? cenaB.areaHa - cenaA.areaHa
     : null;
@@ -1054,11 +1055,11 @@ export default function AguaObservatorio() {
                       </select>
                     </label>
                   </div>
-                  {(cenaEmRevisao(cenaA) || cenaEmRevisao(cenaB)) && (
+                  {comparacaoEmRevisao && (
                     <div className="agua-auditoria-alerta">
                       <FiAlertCircle />
-                      <span><strong>Comparação preliminar — cena Landsat em revisão.</strong>
-                        Os valores numéricos foram preservados, mas a variação calculada
+                      <span><strong>Comparação preliminar — cena Landsat em revisão.</strong>{' '}
+                        Os valores numéricos foram preservados, mas a diferença calculada
                         não deve ser interpretada como alteração real do açude sem validação.
                         <a href={caminhoPublico('data/cuidai-agua-auditoria-landsat-ndwi-mndwi.csv')}
                           target="_blank" rel="noreferrer">Ver auditoria NDWI/MNDWI <FiExternalLink /></a>
@@ -1068,8 +1069,20 @@ export default function AguaObservatorio() {
                   <div className="agua-comparador-resultados">
                     <div><span>Área na data A</span><strong>{cenaA ? formatarNumero(cenaA.areaHa, 2) + ' ha' : '—'}</strong></div>
                     <div><span>Área na data B</span><strong>{cenaB ? formatarNumero(cenaB.areaHa, 2) + ' ha' : '—'}</strong></div>
-                    <div><span>Variação da área mapeada</span><strong className={diferencaArea !== null && diferencaArea < 0 ? 'agua-valor-negativo' : 'agua-valor-positivo'}>{diferencaArea === null ? '—' : (diferencaArea > 0 ? '+' : '') + formatarNumero(diferencaArea, 2) + ' ha'}</strong></div>
-                    <div><span>Variação percentual</span><strong>{variacaoPercentual === null ? '—' : (variacaoPercentual > 0 ? '+' : '') + formatarNumero(variacaoPercentual, 1) + '%'}</strong></div>
+                    <div>
+                      <span>{comparacaoEmRevisao ? 'Diferença aritmética · em revisão' : 'Variação da área mapeada'}</span>
+                      <strong className={comparacaoEmRevisao || diferencaArea === null
+                        ? undefined
+                        : diferencaArea < 0 ? 'agua-valor-negativo' : 'agua-valor-positivo'}>
+                        {diferencaArea === null ? '—' : (diferencaArea > 0 ? '+' : '') + formatarNumero(diferencaArea, 2) + ' ha'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>Variação percentual</span>
+                      <strong>{comparacaoEmRevisao ? 'Em revisão' : variacaoPercentual === null
+                        ? '—'
+                        : (variacaoPercentual > 0 ? '+' : '') + formatarNumero(variacaoPercentual, 1) + '%'}</strong>
+                    </div>
                   </div>
                   {cenaA && cenaB && cenaA.satelite !== cenaB.satelite && (
                     <div className="agua-mensagem-importacao">
