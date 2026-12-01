@@ -106,13 +106,15 @@ export default function AguaChuvaSuperficie({ cenas }: { cenas: CenaSuperficie[]
     if (!inicio || fim < inicio) return;
     const controlador = new AbortController();
     let ativo = true;
-    const cache = lerCache(inicio);
-    if (cache) {
-      setHistorico(cache);
-      setOrigem('cache');
-    }
-
     async function carregar() {
+      // Permite cancelar a montagem anterior antes de ler o cache e iniciar a consulta.
+      await Promise.resolve();
+      if (!ativo) return;
+      const cache = lerCache(inicio!);
+      if (cache) {
+        setHistorico(cache);
+        setOrigem('cache');
+      }
       setCarregando(true);
       setErro(null);
       try {

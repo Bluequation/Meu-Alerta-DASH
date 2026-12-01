@@ -28,6 +28,7 @@ export type RespostaOpenMeteo = {
     shortwave_radiation_sum?: Array<number | null>; // MJ/m²/dia
   };
   timezone?: string;
+  utc_offset_seconds?: number;
   timezone_abbreviation?: string;
 };
 

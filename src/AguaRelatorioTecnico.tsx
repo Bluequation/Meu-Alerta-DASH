@@ -360,7 +360,7 @@ export default function AguaRelatorioTecnico({
             <p className="agua-rel-doc-fonte">* Somatório apenas dos meses
               completamente disponíveis; não é a chuva anual nem a chuva média
               da bacia. Fonte: Open-Meteo Historical Weather API, consultada em
-              {' '}{dataConsultaChuva ? new Date(dataConsultaChuva).toLocaleDateString('pt-BR') : 'data não registrada'}.</p>
+              {' '}{dataConsultaChuva ? new Date(dataConsultaChuva).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }) : 'data não registrada'}.</p>
           </>
         ) : (
           <p className="agua-rel-doc-vazio">{carregandoChuva

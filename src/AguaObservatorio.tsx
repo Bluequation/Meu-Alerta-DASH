@@ -234,8 +234,6 @@ function PreviaCena({
 }) {
   const [falhouImagem, setFalhouImagem] = useState(false);
 
-  useEffect(() => { setFalhouImagem(false); }, [imagem]);
-
   const mostrarImagem = Boolean(imagem) && !falhouImagem;
   const isMapBiomas = cena?.satelite === 'MapBiomas Água';
   const descricao = isMapBiomas
@@ -380,6 +378,15 @@ function TituloSecao({
   );
 }
 
+function recuperarSerieLocal(): CenaSuperficie[] {
+  try {
+    const salvo = window.localStorage.getItem(CHAVE_SERIE_LOCAL);
+    return salvo ? importarSerieSuperficie(salvo) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function AguaObservatorio() {
   const [aba, setAba] = useState<AbaAgua>('visao');
   const [meteorologia, setMeteorologia] = useState<RespostaOpenMeteo | null>(null);
@@ -390,15 +397,18 @@ export default function AguaObservatorio() {
   const [atualizacaoMeteo, setAtualizacaoMeteo] = useState<string | null>(null);
   const [solicitarAtualizacao, setSolicitarAtualizacao] = useState(0);
 
-  const [cenas, setCenas] = useState<CenaSuperficie[]>([]);
+  const [serieLocal] = useState(recuperarSerieLocal);
+  const [cenas, setCenas] = useState(serieLocal);
   const [seriePublicada, setSeriePublicada] = useState(false);
   const [imagensPublicadas, setImagensPublicadas] = useState<Record<string, string>>({});
   const [statusPreviews, setStatusPreviews] = useState('Carregando índice de imagens…');
-  const [mensagemImportacao, setMensagemImportacao] = useState<string | null>(null);
+  const [mensagemImportacao, setMensagemImportacao] = useState<string | null>(
+    serieLocal.length ? 'Série anterior recuperada deste navegador.' : null
+  );
   const [cenaAId, setCenaAId] = useState('');
   const [cenaBId, setCenaBId] = useState('');
-  const [agrupamento, setAgrupamento] = useState<AgrupamentoSerie>('mensal');
-  const [filtroSatelite, setFiltroSatelite] = useState<FiltroSatelite>('Sentinel-2');
+  const [agrupamento, setAgrupamento] = useState<AgrupamentoSerie>(!serieLocal.length || serieLocal[0].satelite === 'MapBiomas Água' ? 'anual' : 'mensal');
+  const [filtroSatelite, setFiltroSatelite] = useState<FiltroSatelite>(serieLocal[0]?.satelite ?? 'MapBiomas Água');
 
   const [areaHa, setAreaHa] = useState('');
   const [evaporacaoMm, setEvaporacaoMm] = useState('');
@@ -415,18 +425,6 @@ export default function AguaObservatorio() {
 
   useEffect(() => {
     let ativo = true;
-
-    try {
-      const salvo = window.localStorage.getItem(CHAVE_SERIE_LOCAL);
-      if (salvo) {
-        const seriesSalvas = importarSerieSuperficie(salvo);
-        setCenas(seriesSalvas);
-        setFiltroSatelite(seriesSalvas[0].satelite);
-        setMensagemImportacao('Série anterior recuperada deste navegador.');
-      }
-    } catch {
-      // Navegadores podem bloquear localStorage. A página continua funcional.
-    }
 
     const base = import.meta.env.BASE_URL;
 
@@ -470,8 +468,6 @@ export default function AguaObservatorio() {
       setSeriePublicada(true);
       setCenaAId(anterior => anterior || importadas[0].id);
       setCenaBId(anterior => anterior || importadas[importadas.length - 1].id);
-      setFiltroSatelite('MapBiomas Água');
-      setAgrupamento('anual');
     }).catch(() => {
       // Se não houver série anual publicada, não gerar dados fictícios.
     });
@@ -545,7 +541,8 @@ export default function AguaObservatorio() {
     const horarios = meteorologia?.hourly?.time || [];
     const temperaturas = meteorologia?.hourly?.temperature_2m || [];
     const chuvas = meteorologia?.hourly?.precipitation || [];
-    const agora = Date.now();
+    const agora = Date.parse(atualizacaoMeteo ?? '');
+    const deslocamentoMs = (meteorologia?.utc_offset_seconds ?? -10800) * 1000;
 
     return horarios
       .map((horario, indice) => ({
@@ -554,7 +551,7 @@ export default function AguaObservatorio() {
         chuva: chuvas[indice]
       }))
       .filter(item => {
-        const instante = new Date(item.horario).getTime();
+        const instante = Date.parse(item.horario + 'Z') - deslocamentoMs;
         return Number.isFinite(instante) &&
           instante >= agora - 24 * 60 * 60 * 1000 &&
           instante <= agora;
@@ -564,7 +561,7 @@ export default function AguaObservatorio() {
         temperatura: item.temperatura,
         chuva: item.chuva
       }));
-  }, [meteorologia]);
+  }, [meteorologia, atualizacaoMeteo]);
 
   const fonteHistoricaEvaporacao = !meteorologia && Boolean(meteorologiaHistorica);
   const estimativasAutomaticas = useMemo(
@@ -928,7 +925,7 @@ export default function AguaObservatorio() {
                   </div>
                   <div className="agua-fonte-linha">
                     <span className="agua-fonte-icone"><FiGlobe /></span>
-                    <div><strong>Sentinel-2 / Landsat</strong><small>Área superficial por cena processada e validada</small></div>
+                    <div><strong>Sentinel-2 / Landsat</strong><small>Área superficial estimada por cena · NDWI experimental</small></div>
                     <span className="agua-status agua-status--pendente">
                       {cenas.filter(c => c.satelite === 'Sentinel-2' || c.satelite === 'Landsat').length ? cenas.filter(c => c.satelite === 'Sentinel-2' || c.satelite === 'Landsat').length + ' cenas' : 'Aguardando'}
                     </span>
@@ -1237,16 +1234,12 @@ export default function AguaObservatorio() {
                     <FiImage /> {statusPreviews} · {Object.keys(imagensPublicadas).length || 'manifesto pendente'} vinculadas
                   </div>
                   <div className="agua-comparador-imagens">
-                    {[{ cena: cenaA, titulo: 'Período A' }, { cena: cenaB, titulo: 'Período B' }].map(item => (
-                      <PreviaCena
-                        key={item.titulo}
-                        titulo={item.titulo}
-                        cena={item.cena}
-                        imagem={item.cena
-                          ? obterUrlPrevia(item.cena, imagensPublicadas) || item.cena.previewUrl
-                          : null}
-                      />
-                    ))}
+                    {[{ cena: cenaA, titulo: 'Período A' }, { cena: cenaB, titulo: 'Período B' }].map(({ cena, titulo }) => {
+                      const imagem = cena
+                        ? obterUrlPrevia(cena, imagensPublicadas) || cena.previewUrl
+                        : null;
+                      return <PreviaCena key={titulo + ':' + (imagem ?? '')} titulo={titulo} cena={cena} imagem={imagem} />;
+                    })}
                   </div>
                 </>
               ) : (
@@ -1600,7 +1593,7 @@ export default function AguaObservatorio() {
               <article className="agua-painel">
                 <div className="agua-painel__cabecalho">
                   <div><h3>Temperatura nas últimas 24 horas</h3><p>Série horária estimada pelo modelo meteorológico.</p></div>
-                  <span className="agua-mini-status">{carregandoMeteo ? 'Atualizando…' : 'Modelo carregado'}</span>
+                  <span className="agua-mini-status">{carregandoMeteo ? 'Atualizando…' : serieMeteorologica.length ? 'Modelo carregado' : 'Série indisponível'}</span>
                 </div>
                 <div className="agua-grafico">
                   {serieMeteorologica.length ? (
@@ -1608,7 +1601,7 @@ export default function AguaObservatorio() {
                       <LineChart data={serieMeteorologica} margin={{ top: 12, right: 18, left: 0, bottom: 4 }}>
                         <CartesianGrid stroke="#E8EFF5" strokeDasharray="3 4" vertical={false} />
                         <XAxis dataKey="horario" tick={{ fill: '#8292A3', fontSize: 10 }} axisLine={false} tickLine={false} />
-                        <YAxis tick={{ fill: '#8292A3', fontSize: 11 }} axisLine={false} tickLine={false} unit="°" />
+                        <YAxis tick={{ fill: '#8292A3', fontSize: 11 }} axisLine={false} tickLine={false} unit=" °C" />
                         <Tooltip formatter={(valor: unknown) => [formatarNumero(Number(valor), 1) + ' °C', 'Temperatura']} />
                         <Line type="monotone" dataKey="temperatura" stroke="#168FC4" strokeWidth={2.5} dot={false} connectNulls={false} />
                       </LineChart>
