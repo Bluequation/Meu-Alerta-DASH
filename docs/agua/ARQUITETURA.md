@@ -232,3 +232,64 @@ mensagem de dados insuficientes, seletor de área, ausência de
 volume sem área escolhida, visual móvel e atualização em falhas
 de conexão. Build de CI não atesta exatidão hidrológica nem funcionamento
 em tempo real do provedor.
+
+
+## Etapa 12 — chuva histórica × superfície de água (01/12/2026)
+
+A aba **Satélite** agora inclui a seção "Chuva × superfície de água".
+Duas fontes independentes são associadas apenas pelo calendário:
+
+- Chuva: Open-Meteo **Historical Weather API** `/v1/archive`, variável
+  diária `precipitation_sum`, no ponto de referência aproximado
+  `(-4.8986, -40.7703)` e fuso `America/Fortaleza`.
+  É **reanálise/modelo**, não leitura de pluviômetro,
+  nem chuva média integrada sobre os 99,35 km² de bacia.
+- Área: as cenas Sentinel-2 publicadas em
+  `public/data/cuidai-agua-sao-jose-iii-cenas-2023-2026.csv`,
+  com NDWI experimental e cobertura mínima válida de 85%.
+  Nenhum dado Landsat suspeito é usado na comparação.
+
+### Agrupamento e lacunas
+
+Chuva mensal soma os dias devolvidos com valor real numérico (inclusive
+**zero**). Se faltar pelo menos um dia do mês, a chuva mensal fica
+`null`/indisponível, **nunca** zero fabricado nem extrapolação.
+O histórico pode atrasar vários dias; os meses recentes podem estar
+incompletos. As áreas Sentinel-2 são condensadas pela mediana das
+cenas do mesmo dia e depois pela mediana das datas com cena válida
+do mês: é **área nas datas amostradas**, não média mensal observada
+continuamente. Sem imagem em certo mês, o ponto de área permanece
+indisponível. Não há interpolação de série de superfície.
+
+A visualização usa **colunas** para precipitação mensal modelada,
+**pontos** para área Sentinel-2 (ha), em eixos distintos, com filtro por
+ano, últimos 12 meses e histórico inteiro. O CSV exporta apenas registros
+já disponíveis, com marca de comparação exploratória sem inferência causal.
+
+### Resiliência
+
+A API é consultada diretamente na abertura do módulo, com até 2 novas
+tentativas em falhas transitórias. Se a consulta externa falhar,
+pode exibir um **cache local do navegador**, claramente identificado
+como desatualizado e com as datas de disponibilidade. Sem dado externo
+ou cache, apresenta a indisponibilidade, sem preencher números fictícios.
+O histórico requisitado inicia no primeiro mês com cena Sentinel-2
+e termina sete dias antes do dia local corrente, margem operacional
+que não garante disponibilidade de todos os dias.
+
+### Limitações para apresentação
+
+- Chuva de um ponto estimada por modelo **não mede o escoamento** nem a
+  precipitação distribuída em toda a bacia. Processos de infiltração,
+  captação, liberação, evaporação e defasagem temporal não são incluídos.
+- A comparação mensal é descritiva. Não se inferiu nem demonstrou
+  que a precipitação de um mês causou a alteração de área mapeada
+  no mesmo mês; **não há modelo de balanço hídrico**.
+- Não usar a mediana de cenas para estimar volume nem para validar
+  cenários mensais. As áreas precisam de validação independente.
+- Testar no VS Code, inclusive a condição de erro 503,
+  o carregamento de cache, ausência de mês completo, responsividade,
+  filtros, gráfico e conteúdo exportado. A verificação CI testa apenas
+  TypeScript/build, não os resultados meteorológicos em tempo real.
+
+**Referência da API:** https://open-meteo.com/en/docs/historical-weather-api
