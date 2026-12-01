@@ -164,3 +164,71 @@ A estação não será considerada operacional até instalação, calibração e
 Fontes metodológicas de orientação (não validam o cálculo no açude):
 - FAO-56, ET₀ como evapotranspiração de cultura de referência: https://www.fao.org/4/X0490E/x0490e04.htm
 - Revisão sobre incertezas na estimação de evaporação em reservatórios: https://www.sciencedirect.com/science/article/pii/S0022169409004399
+
+
+## Etapa 11 — evaporação meteorológica exploratória, priorizada no painel (01/12/2026)
+
+A aba **Evaporação** passa a priorizar automaticamente os últimos dias **completos**
+com dados meteorológicos da Open-Meteo (via Forecast API, incluindo últimos
+7 dias). O simulador manual e Tanque Classe A ficam recolhidos em bloco auxiliar.
+
+### Método provisório
+
+Priestley–Taylor em superfície úmida: `E = α × Δ/(Δ + γ) × (Rₙ-G)/λ`,
+com `α = 1,26` por hipótese exploratória e `G = 0` (armazenamento de
+calor da água ignorado). Para permitir o protótipo, a radiação líquida é
+**aproximada** pela radiação solar diária da Open-Meteo, albedo assumido
+de água `0,08`, e termo empírico de onda longa da FAO-56 com temperatura
+máxima/mínima, pressão calculada da altitude modelada, umidade específica
+implícita em pressão de vapor estimada de temperatura/umidade horárias,
+e razão de céu claro estimada pela latitude.
+
+O método **não é ET₀** (evapotranspiração da cultura de referência); não
+estima a evaporação observada do açude nem incorpora adequadamente
+advecção de ar quente/seco, vento, temperatura superficial da água
+ou armazenamento térmico. Priestley–Taylor com α=1,26 é associado a
+condições de advecção reduzida; **não foi calibrado para o semiárido**.
+O termo longo FAO-56 é uma parametrização de referência, adotada como
+aproximação e não validação da superfície de água. Para estimativas
+cientificamente defensáveis, será necessário modelo próprio de água
+livre (possivelmente Penman/combinação), calibração e comparação com
+medições de campo.
+
+### Integridade e funcionamento
+
+- Exige temperaturas e umidades horárias, ao menos 22 horas válidas por
+  dia, temperaturas máxima/mínima diárias, radiação solar diária e
+  elevação modelada. Sem insumos adequados, o painel apresenta ausência,
+  jamais inventa números.
+- Apenas dias **encerrados** em America/Fortaleza são calculados. Não
+  mistura previsão de amanhã com observação de ontem.
+- Exibe mm/dia, média dos dias disponíveis, soma de lâminas e gráfico diário.
+  Nenhum volume m³ é atribuído ao açude automaticamente.
+- O usuário pode escolher **explicitamente** uma cena Sentinel-2 para
+  converter o último dia de lâmina em volume usando área constante; o
+  painel alerta que as datas podem não corresponder e a área NDWI segue
+  experimental. Não é balanço hídrico.
+- A estação meteorológica local permanece **não conectada**. A fonte
+  prioritária passará a ser a estação somente após instalação,
+  sincronização, controle de qualidade e adaptação do método, com
+  comparação lado a lado das duas fontes.
+- Todos os números automáticos são identificados como
+  `ESTIMATIVA_POTENCIAL_EXPLORATORIA_NAO_CALIBRADA`.
+- O CSV original, o polígono de 411 vértices, as 137 imagens e a
+  série MapBiomas não foram alterados.
+
+### Referências
+
+- Open-Meteo Forecast API: https://open-meteo.com/en/docs
+- USACE HEC-HMS Priestley–Taylor, limitações e necessidade de calibração:
+  https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/evaporation-and-transpiration/priestley-taylor-method
+- FAO-56, parametrização do balanço de radiação:
+  https://www.fao.org/4/X0490E/x0490e00.htm
+
+### Testes pendentes
+
+Validar por inspeção local: retorno e carga da API, série diária,
+mensagem de dados insuficientes, seletor de área, ausência de
+volume sem área escolhida, visual móvel e atualização em falhas
+de conexão. Build de CI não atesta exatidão hidrológica nem funcionamento
+em tempo real do provedor.
