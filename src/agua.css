@@ -497,3 +497,56 @@
   body:has(.agua-relatorio-documento) .agua-rel-doc-metodologia p { font-size:8.5px; }
   body:has(.agua-relatorio-documento) .agua-rel-doc-referencias span { font-size:8px; }
 }
+
+
+/* Comparação na impressão: séries independentes, sem linha sobre meses vazios. */
+.agua-rel-doc-comparacao {
+  margin:8px 0 3px; padding:6px 9px 5px;
+  border:1px solid #E4EDF4; border-radius:7px; background:#FFFFFF;
+  break-inside:avoid;
+}
+.agua-rel-doc-comparacao svg { display:block; width:100%; height:auto; max-height:135px; }
+.agua-rel-doc-comparacao figcaption {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px;
+  color:#536F84; font-size:9px; line-height:1.4;
+}
+.agua-rel-doc-comparacao figcaption em {
+  margin-left:auto; font-style:normal; color:#738DA0; font-size:8px;
+}
+.agua-rel-doc-legenda-chuva {
+  width:11px; height:8px; display:inline-block; background:#A9D5E6; border-radius:2px;
+}
+.agua-rel-doc-legenda-area {
+  width:8px; height:8px; display:inline-block; background:#087BAE; border-radius:50%;
+}
+@media print {
+  body:has(.agua-relatorio-documento) .agua-rel-doc-comparacao {
+    padding:4px 7px; margin:5px 0 2px;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-comparacao svg { max-height:94px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-tabela { margin-top:4px; font-size:9px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-tabela th,
+  body:has(.agua-relatorio-documento) .agua-rel-doc-tabela td { padding:2px 5px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-segunda .agua-rel-doc-titulo {
+    margin-top:8px; margin-bottom:5px;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-segunda .agua-rel-doc-fonte {
+    margin-top:5px; line-height:1.4; font-size:9px;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-metodologia { gap:3px 12px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-metodologia p {
+    font-size:9px; line-height:1.43;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-referencias {
+    margin-top:7px; padding-top:6px; gap:2px;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-referencias span {
+    font-size:8.5px; line-height:1.25;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-rodape {
+    margin-top:9px; padding-top:6px;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-pagina {
+    break-inside:avoid;
+  }
+}
