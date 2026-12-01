@@ -293,3 +293,51 @@ que não garante disponibilidade de todos os dias.
   TypeScript/build, não os resultados meteorológicos em tempo real.
 
 **Referência da API:** https://open-meteo.com/en/docs/historical-weather-api
+
+
+## Etapa 13 — relatório técnico imprimível (01/12/2026)
+
+A aba **Relatórios** agora contém um documento técnico dedicado ao Açude São José III,
+em duas seções/páginas A4, com diagramação imprimível no navegador. O botão
+"Preparar impressão / PDF" aciona `window.print()`; o usuário seleciona
+"Salvar como PDF" na interface de impressão. **O sistema não gera PDF binário
+no servidor nem promete arquivo sem o usuário salvar.**
+
+O documento monta dinamicamente, a partir dos dados realmente presentes:
+- Cadastro e boletim oficial COGERH/FUNCEME, **24/11/2026**, sem alegação de tempo real.
+- Série MapBiomas Água (curva anual em SVG, anos disponíveis, máximo/mínimo,
+  limites da classificação anual e do polígono). **Não** converte a curva
+  de área em volume.
+- Quantidade de cenas Sentinel-2 e Landsat, último registro Sentinel-2 e
+  número de cenas Landsat sob revisão científica.
+- Tabela mensal com precipitação Open-Meteo Historical Weather API, obtida
+  por nova consulta ao abrir Relatórios, e mediana das áreas Sentinel-2 nas
+  datas das aquisições (sem dados fictícios, sem interpolar mês incompleto).
+  Caso API falhe, o relatório apresenta indisponibilidade, não valores
+  inventados. A chuva é estimada **no ponto**, não na bacia toda.
+- Última estimativa de evaporação potencial por Priestley–Taylor (se houver),
+  claramente não calibrada e sem cálculo automático de volume.
+- Referências e limitações de todas as fontes, incluindo auditoria espectral
+  do Landsat.
+
+**Importante:** o gráfico histórico é uma representação da série anual
+MapBiomas, não retrata o estado da água em datas intermediárias. A soma
+de precipitação do relatório inclui somente meses completos e não deve
+ser rotulada como precipitação anual caso o último mês ainda não tenha
+sido consolidado. A versão de prova é a renderização local; conferir
+margens, paginação e impressão em A4 com cabeçalho/rodapé do navegador
+desativados, se necessário.
+
+O relatório não inclui coordenadas ou estações não verificadas, nem
+simulações manuais antigas como medidas reais. A exportação CSV original
+da série de áreas permanece disponível separadamente.
+
+### Testes de aceite para impressão
+
+1. Conferir se os números de COGERH estão identificados como datados.
+2. Validar o gráfico anual MapBiomas, a tabela de chuva e os campos
+   de indisponibilidade quando as fontes falharem.
+3. Selecionar "Preparar impressão / PDF" e garantir que **somente**
+   o relatório técnico, não todos os cards do painel, será impresso.
+4. Conferir no preview A4 se gráficos, rodapés e notas não são cortados.
+5. Validar exportação CSV da série separadamente.
