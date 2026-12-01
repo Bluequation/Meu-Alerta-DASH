@@ -202,6 +202,20 @@ function linkConsultaCena(cena: CenaSuperficie): string {
   return 'https://browser.dataspace.copernicus.eu/?' + params.toString();
 }
 
+// Auditoria exploratória de 01/12/2026: resultados espectrais Landsat
+// discrepantes com Sentinel-2 próximo. Números mantidos para rastreabilidade.
+const LANDSAT_EM_REVISAO = new Set([
+  'LC09_218063_20231117',
+  'LC09_218063_20240815',
+  'LC08_218063_20240924',
+  'LC08_218063_20251130'
+]);
+
+function cenaEmRevisao(cena: CenaSuperficie | null): boolean {
+  return Boolean(cena && cena.satelite === 'Landsat' &&
+    cena.cenaId && LANDSAT_EM_REVISAO.has(cena.cenaId));
+}
+
 function PreviaCena({
   cena,
   titulo,
@@ -256,6 +270,13 @@ function PreviaCena({
           <span><i className="agua-previa-legenda__amostra agua-previa-legenda__amostra--agua" aria-hidden="true" />Água classificada</span>
           <span><i className="agua-previa-legenda__amostra agua-previa-legenda__amostra--fora" aria-hidden="true" />Fora da classe água</span>
           <span><i className="agua-previa-legenda__linha" aria-hidden="true" />Limite da área analisada</span>
+        </div>
+      )}
+      {cenaEmRevisao(cena) && (
+        <div className="agua-previa-auditoria">
+          <FiAlertCircle />
+          <span>Área NDWI em revisão científica: a auditoria identificou divergências relevantes.
+            A imagem RGB não confirma a área calculada.</span>
         </div>
       )}
       {cena && (
@@ -1033,6 +1054,17 @@ export default function AguaObservatorio() {
                       </select>
                     </label>
                   </div>
+                  {(cenaEmRevisao(cenaA) || cenaEmRevisao(cenaB)) && (
+                    <div className="agua-auditoria-alerta">
+                      <FiAlertCircle />
+                      <span><strong>Comparação preliminar — cena Landsat em revisão.</strong>
+                        Os valores numéricos foram preservados, mas a variação calculada
+                        não deve ser interpretada como alteração real do açude sem validação.
+                        <a href={caminhoPublico('data/cuidai-agua-auditoria-landsat-ndwi-mndwi.csv')}
+                          target="_blank" rel="noreferrer">Ver auditoria NDWI/MNDWI <FiExternalLink /></a>
+                      </span>
+                    </div>
+                  )}
                   <div className="agua-comparador-resultados">
                     <div><span>Área na data A</span><strong>{cenaA ? formatarNumero(cenaA.areaHa, 2) + ' ha' : '—'}</strong></div>
                     <div><span>Área na data B</span><strong>{cenaB ? formatarNumero(cenaB.areaHa, 2) + ' ha' : '—'}</strong></div>
