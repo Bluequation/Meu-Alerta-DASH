@@ -183,6 +183,34 @@
 .agua-previa-legenda__amostra--agua { background: #0000FF; border-color: #0000FF; }
 .agua-previa-legenda__amostra--fora { background: #E9F0F5; }
 .agua-previa-legenda__linha { display: inline-block; width: 14px; height: 0; flex: 0 0 14px; border-top: 2px solid #F09449; }
+/* Evaporação: parâmetros e simulação rastreáveis, responsivos. */
+.agua-evap-cuidado { display:flex; align-items:flex-start; gap:9px; margin:-1px 0 12px; padding:11px 13px; border:1px solid #DCE8F1; border-radius:10px; color:#57748B; background:#F3F8FB; font-size:11px; line-height:1.55; }
+.agua-evap-cuidado > svg { flex:0 0 auto; color:#168FC4; font-size:16px; margin-top:1px; }
+.agua-evap-cuidado strong { color:#375C75; }
+.agua-evap-modos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:2px 0 17px; }
+.agua-evap-modo { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:54px; border:1px solid #DCE7F0; border-radius:9px; padding:10px 12px; background:#FFF; color:#5C7588; text-align:left; font:inherit; cursor:pointer; }
+.agua-evap-modo strong { font-size:11px; }
+.agua-evap-modo small { color:#8298A9; font-size:10px; }
+.agua-evap-modo--ativo { border-color:#168FC4; background:#F1F8FC; color:#1178AE; box-shadow:inset 0 0 0 1px rgba(22,143,196,.22); }
+.agua-evap-area-origem { display:flex; align-items:end; gap:9px; margin-top:14px; }
+.agua-evap-area-origem label { min-width:0; flex:1; display:flex; flex-direction:column; gap:7px; color:#718397; font-size:10px; font-weight:750; }
+.agua-evap-area-origem button { min-width:118px; flex:0 0 auto; }
+.agua-evap-origem, .agua-evap-nota { margin:10px 0 0; color:#7C90A2; font-size:10px; line-height:1.6; }
+.agua-evap-tanque { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:14px; padding:14px 0 3px; border-top:1px solid #E8EFF5; }
+.agua-evap-tanque label, .agua-evap-fonte { min-width:0; display:flex; flex-direction:column; gap:7px; color:#718397; font-size:10px; font-weight:750; }
+.agua-evap-fonte { margin-top:13px; }
+.agua-evap-tanque input, .agua-evap-fonte input { width:100%; min-width:0; border:1px solid #DCE7F0; background:#FFF; color:#29445D; border-radius:9px; padding:9px 11px; font:inherit; font-size:11px; outline:none; }
+.agua-evap-tanque input:focus, .agua-evap-fonte input:focus { border-color:#168FC4; box-shadow:0 0 0 3px rgba(22,143,196,.1); }
+.agua-evap-tanque p { grid-column:1/-1; color:#8192A0; font-size:10px; line-height:1.6; margin:0; }
+.agua-evap-exportar { margin-top:13px; }
+.agua-evap-referencias { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-top:14px; border-top:1px solid #E4EDF4; padding-top:13px; }
+.agua-evap-referencias a { display:inline-flex; align-items:center; gap:5px; color:#117DAF; font-size:10px; font-weight:650; text-decoration:none; line-height:1.5; }
+.agua-evap-referencias a:hover { text-decoration:underline; }
+@media (max-width:680px) {
+  .agua-evap-area-origem { flex-direction:column; align-items:stretch; }
+  .agua-evap-area-origem button { align-self:flex-start; }
+  .agua-evap-tanque { grid-template-columns:1fr; }
+}
 .agua-evaporacao-grade { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .8fr); gap: 15px; }
 .agua-formulario { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .agua-formulario input { width: 100%; font-size: 12px; }
