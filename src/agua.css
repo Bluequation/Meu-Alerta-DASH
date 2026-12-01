@@ -184,6 +184,46 @@
 .agua-previa-legenda__amostra--fora { background: #E9F0F5; }
 .agua-previa-legenda__linha { display: inline-block; width: 14px; height: 0; flex: 0 0 14px; border-top: 2px solid #F09449; }
 /* Evaporação: parâmetros e simulação rastreáveis, responsivos. */
+
+/* Camada principal: estimativa meteorológica exploratória de água livre. */
+.agua-evap-automatica { display:flex; flex-direction:column; gap:13px; }
+.agua-evap-automatica .agua-painel__cabecalho h3 { display:flex; align-items:center; gap:8px; }
+.agua-evap-automatica .agua-painel__cabecalho h3 svg { color:#168FC4; }
+.agua-evap-auto-indicadores { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.agua-evap-auto-indicadores > div { min-width:0; background:#F5F8FB; border:1px solid #E8EEF5; border-radius:10px; padding:14px; }
+.agua-evap-auto-indicadores span, .agua-evap-auto-indicadores strong { display:block; }
+.agua-evap-auto-indicadores span { color:#8292A3; font-size:10px; line-height:1.5; }
+.agua-evap-auto-indicadores strong { color:#168FC4; font-size:22px; font-weight:750; margin-top:5px; }
+.agua-evap-auto-indicadores small { font-size:11px; font-weight:650; color:#7297AC; }
+.agua-evap-auto-grafico { width:100%; height:215px; min-width:0; }
+.agua-evap-auto-area { border-top:1px solid #E8EFF5; padding-top:13px; }
+.agua-evap-auto-area > label { display:flex; flex-direction:column; gap:8px; font-size:11px; color:#59758C; font-weight:700; max-width:720px; }
+.agua-evap-auto-area .agua-seletor { font-weight:500; width:100%; }
+.agua-evap-auto-area > p { color:#8799A7; font-size:10px; line-height:1.6; margin:9px 0 0; }
+.agua-evap-auto-volume { display:flex; flex-direction:column; gap:4px; padding:11px 0 0; }
+.agua-evap-auto-volume span { color:#7D90A2; font-size:10px; }
+.agua-evap-auto-volume strong { font-size:22px; color:#168FC4; }
+.agua-evap-auto-volume small { font-size:10px; color:#8898A7; line-height:1.55; }
+.agua-evap-auto-nota { display:flex; align-items:flex-start; gap:9px; color:#6D8395; background:#F5F8FB; border-radius:9px; padding:11px 13px; font-size:10px; line-height:1.65; }
+.agua-evap-auto-nota svg { flex:0 0 auto; color:#168FC4; font-size:15px; }
+.agua-evap-auto-nota p { margin:0; }
+.agua-evap-auto-nota strong { color:#42667D; }
+.agua-evap-auto-nota a { color:#117DAF; font-weight:700; text-decoration:none; }
+.agua-evap-auto-estacao { display:flex; align-items:center; gap:7px; font-size:10px; color:#8297A7; }
+.agua-evap-auto-estacao svg { font-size:14px; color:#168FC4; }
+.agua-evap-manual { border:1px solid #DCE6EE; border-radius:12px; background:white; padding:0 14px; }
+.agua-evap-manual > summary { display:flex; align-items:center; gap:9px; padding:16px 1px; color:#3A647D; font-size:12px; font-weight:700; cursor:pointer; list-style:none; }
+.agua-evap-manual > summary::-webkit-details-marker { display:none; }
+.agua-evap-manual > summary::after { content:"+"; margin-left:auto; font-size:17px; font-weight:400; color:#8DA1B0; }
+.agua-evap-manual[open] > summary::after { content:"−"; }
+.agua-evap-manual > summary svg { color:#168FC4; }
+.agua-evap-manual > .agua-evap-cuidado { margin:0 0 13px; }
+.agua-evap-manual > .agua-evaporacao-grade { padding-bottom:14px; }
+@media (max-width:680px) {
+  .agua-evap-auto-indicadores { grid-template-columns:1fr; }
+  .agua-evap-auto-grafico { height:195px; }
+}
+
 .agua-evap-cuidado { display:flex; align-items:flex-start; gap:9px; margin:-1px 0 12px; padding:11px 13px; border:1px solid #DCE8F1; border-radius:10px; color:#57748B; background:#F3F8FB; font-size:11px; line-height:1.55; }
 .agua-evap-cuidado > svg { flex:0 0 auto; color:#168FC4; font-size:16px; margin-top:1px; }
 .agua-evap-cuidado strong { color:#375C75; }
