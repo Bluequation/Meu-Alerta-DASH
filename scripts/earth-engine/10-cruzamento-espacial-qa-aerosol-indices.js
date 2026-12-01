@@ -1,6 +1,6 @@
 /**
  * CUIDAÍ | ÁGUA — ETAPA 10: cruzamento espacial de QA, aerossol e NDWI/MNDWI.
- * PROTOCOLO NÃO EXECUTADO / AINDA NÃO VALIDADO.
+ * DIAGNÓSTICO EXPLORATÓRIO / SEM VALIDAÇÃO INDEPENDENTE.
  *
  * Executar no Earth Engine, projeto 'cuidai-agua'.
  * Em Imports, usar a geometria ORIGINAL `geometry` de 411 vértices
@@ -35,7 +35,7 @@ var CENAS = [
 ];
 Map.setOptions('SATELLITE');
 Map.centerObject(aoi, 13);
-Map.addLayer(ee.Image().paint(aoi, 1, 2), {palette:['00B4D8']},
+Map.addLayer(ee.Image().paint(ee.FeatureCollection([ee.Feature(aoi)]), 1, 2), {palette:['00B4D8']},
   'Limite original — 411 vertices', true);
 
 function areaImagem(mascara, nome) {
@@ -163,6 +163,10 @@ function diagnosticar(item) {
       a('ref_nao_alto_mndwi_nao_positivo'),baixoMndwi),
     area_ref_qa_agua_ndwi_nao_positivo_ha:a('ref_qa_agua_ndwi_nao_positivo'),
     area_ref_qa_agua_mndwi_nao_positivo_ha:a('ref_qa_agua_mndwi_nao_positivo'),
+    ha_ref_aer_alto_ndwi_disponivel:altoNdwi,
+    ha_ref_aer_nao_alto_ndwi_disponivel:baixoNdwi,
+    ha_ref_aer_alto_mndwi_disponivel:altoMndwi,
+    ha_ref_aer_nao_alto_mndwi_disponivel:baixoMndwi,
     estado:'EXPLORATORIO_SEM_VALIDACAO_INDEPENDENTE'
   });
 
@@ -220,6 +224,10 @@ Export.table.toDrive({
     'pct_mndwi_nao_positivo_sem_aer_alto',
     'area_ref_qa_agua_ndwi_nao_positivo_ha',
     'area_ref_qa_agua_mndwi_nao_positivo_ha',
+    'ha_ref_aer_alto_ndwi_disponivel',
+    'ha_ref_aer_nao_alto_ndwi_disponivel',
+    'ha_ref_aer_alto_mndwi_disponivel',
+    'ha_ref_aer_nao_alto_mndwi_disponivel',
     'estado'
   ]
 });
