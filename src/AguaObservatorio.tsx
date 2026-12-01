@@ -61,6 +61,7 @@ type AbaAgua =
 
 type AgrupamentoSerie = 'diario' | 'mensal' | 'anual';
 type FiltroSatelite = 'Sentinel-2' | 'Landsat' | 'MapBiomas Água';
+type ModoEvaporacao = 'simulacao' | 'tanque';
 
 const ABAS: { id: AbaAgua; nome: string; icone: ReactNode }[] = [
   { id: 'visao', nome: 'Visão geral', icone: <FiActivity /> },
@@ -384,6 +385,14 @@ export default function AguaObservatorio() {
   const [areaHa, setAreaHa] = useState('');
   const [evaporacaoMm, setEvaporacaoMm] = useState('');
   const [dias, setDias] = useState('1');
+  const [modoEvaporacao, setModoEvaporacao] = useState<ModoEvaporacao>('simulacao');
+  const [laminaTanqueMm, setLaminaTanqueMm] = useState('');
+  const [coeficienteTanque, setCoeficienteTanque] = useState('');
+  const [fonteTanque, setFonteTanque] = useState('');
+  const [fonteCoeficienteTanque, setFonteCoeficienteTanque] = useState('');
+  const [cenaAreaId, setCenaAreaId] = useState('');
+  const [origemArea, setOrigemArea] = useState('');
+  const [origemLamina, setOrigemLamina] = useState('');
 
   useEffect(() => {
     let ativo = true;
@@ -624,15 +633,78 @@ export default function AguaObservatorio() {
     : null;
 
   const areaNumerica = Number(areaHa.replace(',', '.'));
-  const evaporacaoNumerica = Number(evaporacaoMm.replace(',', '.'));
+  const laminaInformada = Number(evaporacaoMm.replace(',', '.'));
+  const tanqueNumerico = Number(laminaTanqueMm.replace(',', '.'));
+  const coeficienteNumerico = Number(coeficienteTanque.replace(',', '.'));
   const diasNumerico = Number(dias.replace(',', '.'));
-  const perdaDiariaM3 = areaHa.trim() !== '' && evaporacaoMm.trim() !== '' &&
-    areaNumerica > 0 && evaporacaoNumerica >= 0
-    ? areaNumerica * evaporacaoNumerica * 10
-    : null;
-  const perdaPeriodoM3 = perdaDiariaM3 !== null && diasNumerico > 0
-    ? perdaDiariaM3 * diasNumerico
-    : null;
+
+  const laminaCalculadaMm = modoEvaporacao === 'tanque'
+    ? laminaTanqueMm.trim() !== '' && coeficienteTanque.trim() !== '' &&
+      Number.isFinite(tanqueNumerico) && tanqueNumerico >= 0 &&
+      Number.isFinite(coeficienteNumerico) && coeficienteNumerico > 0
+      ? tanqueNumerico * coeficienteNumerico : null
+    : evaporacaoMm.trim() !== '' && Number.isFinite(laminaInformada) &&
+      laminaInformada >= 0
+      ? laminaInformada : null;
+
+  const periodoValido = Number.isInteger(diasNumerico) && diasNumerico >= 1;
+  const perdaDiariaM3 = areaHa.trim() !== '' && Number.isFinite(areaNumerica) &&
+    areaNumerica > 0 && laminaCalculadaMm !== null
+    ? areaNumerica * laminaCalculadaMm * 10 : null;
+  const perdaPeriodoM3 = perdaDiariaM3 !== null && periodoValido
+    ? perdaDiariaM3 * diasNumerico : null;
+
+  const cenasAreaSentinel = cenas
+    .filter(cena => cena.satelite === 'Sentinel-2' &&
+      cena.areaHa > 0 && (cena.coberturaValidaPct === null ||
+        cena.coberturaValidaPct >= 85))
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const cenaAreaSelecionada = cenasAreaSentinel.find(cena => cena.id === cenaAreaId);
+
+  function usarAreaDaCena() {
+    if (!cenaAreaSelecionada) return;
+    setAreaHa(String(cenaAreaSelecionada.areaHa));
+    setOrigemArea('Sentinel-2 · ' + formatarData(cenaAreaSelecionada.data) +
+      ' · NDWI experimental · ' + (cenaAreaSelecionada.cenaId || 'ID indisponível'));
+  }
+
+  function exportarSimulacaoEvaporacao() {
+    if (perdaPeriodoM3 === null || laminaCalculadaMm === null) return;
+
+    const campos = [
+      ['reservatorio', RESERVATORIO_PILOTO.nome],
+      ['natureza', 'SIMULACAO_EXPLORATORIA_NAO_VALIDADA'],
+      ['metodo', modoEvaporacao === 'tanque'
+        ? 'tanque_classe_a_coeficiente_informado' : 'lamina_agua_livre_informada'],
+      ['area_ha', String(areaNumerica)],
+      ['area_origem', origemArea || 'entrada_manual_sem_validacao'],
+      ['evaporacao_agua_livre_mm_dia', String(laminaCalculadaMm)],
+      ['lamina_informada_origem', origemLamina || 'nao_informada'],
+      ['tanque_evaporacao_mm_dia', modoEvaporacao === 'tanque' ? laminaTanqueMm : ''],
+      ['tanque_origem', modoEvaporacao === 'tanque' ? fonteTanque || 'nao_informada' : ''],
+      ['coeficiente_tanque', modoEvaporacao === 'tanque' ? coeficienteTanque : ''],
+      ['coeficiente_origem', modoEvaporacao === 'tanque'
+        ? fonteCoeficienteTanque || 'nao_informada' : ''],
+      ['periodo_dias', String(diasNumerico)],
+      ['volume_m3_dia', String(perdaDiariaM3)],
+      ['volume_m3_periodo', String(perdaPeriodoM3)],
+      ['pressuposto', 'area_e_evaporacao_diaria_constantes_no_periodo'],
+      ['observacao', 'nao_representa_perda_real_nem_balanco_hidrico']
+    ];
+    const escapar = (texto: string) => '"' + texto.replace(/"/g, '""') + '"';
+    const conteudo = '\uFEFF' + campos
+      .map(([nome, valor]) => [escapar(nome), escapar(valor)].join(';'))
+      .join('\r\n');
+    const blob = new Blob([conteudo], { type: 'text/csv;charset=utf-8;' });
+    const endereco = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = endereco;
+    link.download = 'cuidai-agua-simulacao-evaporacao.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(endereco);
+  }
 
   async function importarArquivo(arquivo: File | undefined) {
     if (!arquivo) return;
@@ -658,10 +730,8 @@ export default function AguaObservatorio() {
         );
       }
 
-      const ultima = importadas[importadas.length - 1];
-      if (ultima.satelite !== 'MapBiomas Água') {
-        setAreaHa(String(ultima.areaHa).replace('.', ','));
-      }
+      // Não transferir automaticamente uma área NDWI para a calculadora:
+      // o usuário escolhe explicitamente a data e aceita o caráter provisório.
     } catch (erro) {
       setMensagemImportacao(
         erro instanceof Error ? erro.message : 'Não foi possível interpretar o arquivo.'
@@ -1123,39 +1193,154 @@ export default function AguaObservatorio() {
           <>
             <TituloSecao
               titulo="Evaporação e perdas"
-              descricao="Conversão da lâmina evaporada em volume de água perdido."
+              descricao="Cenários de evaporação de água livre, com origem explícita dos parâmetros."
             />
+            <div className="agua-evap-cuidado">
+              <FiInfo />
+              <span><strong>Simulação exploratória, não medição do açude.</strong>{' '}
+                O painel não estima automaticamente a evaporação real. Os resultados
+                dependem da lâmina diária informada, da área considerada e do período.
+              </span>
+            </div>
             <section className="agua-evaporacao-grade">
               <article className="agua-painel">
                 <div className="agua-painel__cabecalho">
-                  <div><h3>Calculadora de perda evaporativa</h3><p>Informe a área inundada e a lâmina de evaporação do período.</p></div>
+                  <div><h3>Simulador de perda evaporativa</h3>
+                    <p>Escolha como informar a lâmina de evaporação de água livre.</p></div>
                 </div>
+
+                <div className="agua-evap-modos" role="group" aria-label="Método de entrada da evaporação">
+                  <button type="button"
+                    className={modoEvaporacao === 'simulacao' ? 'agua-evap-modo agua-evap-modo--ativo' : 'agua-evap-modo'}
+                    aria-pressed={modoEvaporacao === 'simulacao'}
+                    onClick={() => setModoEvaporacao('simulacao')}>
+                    <strong>Lâmina informada</strong><small>Simulação manual</small>
+                  </button>
+                  <button type="button"
+                    className={modoEvaporacao === 'tanque' ? 'agua-evap-modo agua-evap-modo--ativo' : 'agua-evap-modo'}
+                    aria-pressed={modoEvaporacao === 'tanque'}
+                    onClick={() => setModoEvaporacao('tanque')}>
+                    <strong>Tanque Classe A</strong><small>Coeficiente informado</small>
+                  </button>
+                </div>
+
                 <div className="agua-formulario">
-                  <label>Área superficial (hectares)
-                    <input type="number" min="0" step="0.01" value={areaHa} onChange={event => setAreaHa(event.target.value)} placeholder="Ex.: 100,00" />
+                  <label>Área considerada (ha)
+                    <input type="number" min="0" step="any" value={areaHa}
+                      onChange={event => {
+                        setAreaHa(event.target.value);
+                        setOrigemArea('');
+                      }}
+                      placeholder="Informe a área" />
                   </label>
-                  <label>Evaporação (mm/dia)
-                    <input type="number" min="0" step="0.1" value={evaporacaoMm} onChange={event => setEvaporacaoMm(event.target.value)} placeholder="Aguardando medição ou modelo" />
-                  </label>
-                  <label>Duração do período (dias)
-                    <input type="number" min="1" step="1" value={dias} onChange={event => setDias(event.target.value)} />
+                  {modoEvaporacao === 'simulacao' ? (
+                    <label>Lâmina de água livre (mm/dia)
+                      <input type="number" min="0" step="any" value={evaporacaoMm}
+                        onChange={event => setEvaporacaoMm(event.target.value)}
+                        placeholder="Informe a lâmina" />
+                    </label>
+                  ) : (
+                    <label>Evaporação do tanque (mm/dia)
+                      <input type="number" min="0" step="any" value={laminaTanqueMm}
+                        onChange={event => setLaminaTanqueMm(event.target.value)}
+                        placeholder="Leitura média diária" />
+                    </label>
+                  )}
+                  <label>Duração (dias)
+                    <input type="number" min="1" step="1" value={dias}
+                      onChange={event => setDias(event.target.value)} />
                   </label>
                 </div>
-                <div className="agua-formula">
-                  <strong>Volume evaporado = lâmina (mm) × área (ha) × 10</strong>
-                  <span>1 mm de evaporação sobre 1 hectare equivale a 10 m³.</span>
+
+                <div className="agua-evap-area-origem">
+                  <label>Usar uma área Sentinel-2 existente (opcional)
+                    <select className="agua-seletor" value={cenaAreaId}
+                      onChange={event => setCenaAreaId(event.target.value)}>
+                      <option value="">Selecionar aquisição...</option>
+                      {cenasAreaSentinel.map(cena => (
+                        <option key={cena.id} value={cena.id}>
+                          {formatarData(cena.data)} · {formatarNumero(cena.areaHa, 2)} ha · experimental
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="button" className="agua-botao agua-botao--secundario"
+                    disabled={!cenaAreaSelecionada} onClick={usarAreaDaCena}>
+                    <FiDroplet /> Usar esta área
+                  </button>
                 </div>
-                {perdaPeriodoM3 !== null ? (
-                  <div className="agua-resultado-evaporacao">
-                    <div><span>Perda diária calculada</span><strong>{formatarNumero(perdaDiariaM3, 1)} m³</strong></div>
-                    <div><span>Perda no período</span><strong>{formatarNumero(perdaPeriodoM3, 1)} m³</strong></div>
-                    <div><span>Equivalente em litros</span><strong>{formatarNumero(perdaPeriodoM3 * 1000, 0)} L</strong></div>
+                <p className="agua-evap-origem">
+                  {origemArea || 'Área informada manualmente, sem vínculo com observação validada.'}
+                  {' '}O NDWI Sentinel-2 é experimental; uma área de uma única data pode
+                  não representar todo o período.
+                </p>
+
+                {modoEvaporacao === 'tanque' && (
+                  <div className="agua-evap-tanque">
+                    <label>Coeficiente tanque → água livre (K)
+                      <input type="number" min="0" step="any" value={coeficienteTanque}
+                        onChange={event => setCoeficienteTanque(event.target.value)}
+                        placeholder="Informar K, sem valor padrão" />
+                    </label>
+                    <label>Origem da medição do tanque
+                      <input type="text" value={fonteTanque}
+                        onChange={event => setFonteTanque(event.target.value)}
+                        placeholder="Equipamento, local e data" />
+                    </label>
+                    <label>Origem do coeficiente K
+                      <input type="text" value={fonteCoeficienteTanque}
+                        onChange={event => setFonteCoeficienteTanque(event.target.value)}
+                        placeholder="Referência ou calibração" />
+                    </label>
+                    <p>Sem medição confiável e coeficiente justificado, este modo continua sendo
+                      apenas uma simulação. O coeficiente não tem um valor universal.</p>
                   </div>
+                )}
+
+                {modoEvaporacao === 'simulacao' && (
+                  <label className="agua-evap-fonte">
+                    Fonte da lâmina informada (opcional)
+                    <input type="text" value={origemLamina}
+                      onChange={event => setOrigemLamina(event.target.value)}
+                      placeholder="Ex.: valor hipotético para demonstração" />
+                  </label>
+                )}
+
+                <div className="agua-formula">
+                  <strong>{modoEvaporacao === 'tanque'
+                    ? 'E água livre (mm/dia) = E tanque (mm/dia) × K'
+                    : 'E água livre (mm/dia) = lâmina informada'}</strong>
+                  <span>Volume (m³) = lâmina (mm/dia) × área constante (ha) × 10 × dias.
+                    1 mm sobre 1 ha equivale a 10 m³.</span>
+                </div>
+
+                {perdaPeriodoM3 !== null && laminaCalculadaMm !== null ? (
+                  <>
+                    <div className="agua-resultado-evaporacao">
+                      <div><span>Lâmina considerada</span>
+                        <strong>{formatarNumero(laminaCalculadaMm, 2)} mm/dia</strong></div>
+                      <div><span>Volume por dia</span>
+                        <strong>{formatarNumero(perdaDiariaM3, 1)} m³</strong></div>
+                      <div><span>Volume no período</span>
+                        <strong>{formatarNumero(perdaPeriodoM3, 1)} m³</strong></div>
+                    </div>
+                    <p className="agua-evap-nota">
+                      Simulação: {formatarNumero(perdaPeriodoM3 * 1000, 0)} litros
+                      equivalentes no período. Assume área constante e taxa diária
+                      constante; não mede diretamente a perda real.
+                    </p>
+                    <button type="button"
+                      className="agua-botao agua-botao--secundario agua-evap-exportar"
+                      onClick={exportarSimulacaoEvaporacao}>
+                      <FiDownload /> Exportar parâmetros e resultado (CSV)
+                    </button>
+                  </>
                 ) : (
                   <div className="agua-vazio agua-vazio--compacto">
                     <FiDroplet />
-                    <strong>Aguardando parâmetros de cálculo</strong>
-                    <p>Preencha a área e uma lâmina de evaporação obtida por medição ou método técnico validado.</p>
+                    <strong>Aguardando parâmetros válidos</strong>
+                    <p>Informe uma área positiva, a lâmina ou o tanque com K positivo
+                      e uma duração inteira de pelo menos um dia. Nenhum valor é preenchido automaticamente.</p>
                   </div>
                 )}
               </article>
@@ -1163,13 +1348,30 @@ export default function AguaObservatorio() {
               <aside className="agua-painel agua-metodo">
                 <span className="agua-metodo__icone"><FiActivity /></span>
                 <h3>Como interpretar</h3>
-                <p>O resultado é uma conversão volumétrica da lâmina de evaporação informada. Ele não é, por si só, uma medição da perda real do açude.</p>
+                <p>O cálculo converte a evaporação informada em um volume
+                  equivalente sob hipóteses simplificadas; não é uma previsão
+                  de nível nem um balanço hídrico completo.</p>
                 <ul>
-                  <li>A área deve corresponder à data ou ao período analisado.</li>
-                  <li>A evaporação deve representar água livre, não ET₀ de referência.</li>
-                  <li>O cálculo não inclui chuva, afluência, captação, liberação ou infiltração.</li>
+                  <li>Área e evaporação diárias são consideradas constantes.</li>
+                  <li>A área Sentinel-2 é preliminar até validação da classificação.</li>
+                  <li>O modo Tanque Classe A exige leitura real e coeficiente
+                    apropriado para o local; não existe K padrão para o São José III.</li>
+                  <li>ET₀ é evapotranspiração de uma superfície de referência,
+                    não a evaporação direta da água do açude.</li>
+                  <li>O cálculo não considera chuva, afluências, captações,
+                    vertimento ou infiltração.</li>
                 </ul>
-                <div className="agua-aviso"><FiAlertCircle /><p>O modelo específico de evaporação será calibrado com dados meteorológicos locais e medições de campo antes de gerar indicadores oficiais.</p></div>
+                <div className="agua-aviso"><FiAlertCircle /><p>
+                  Nenhum método deste módulo está calibrado para estimar
+                  a perda real do São José III. Os resultados são cenários
+                  exploratórios até validação meteorológica e hidrológica local.
+                </p></div>
+                <div className="agua-evap-referencias">
+                  <a href="https://www.fao.org/4/X0490E/x0490e04.htm"
+                    target="_blank" rel="noreferrer">FAO-56 · significado de ET₀ <FiExternalLink /></a>
+                  <a href="https://www.sciencedirect.com/science/article/pii/S0022169409004399"
+                    target="_blank" rel="noreferrer">Estimativas de evaporação em reservatórios · estudo técnico <FiExternalLink /></a>
+                </div>
               </aside>
             </section>
           </>
