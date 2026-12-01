@@ -7,7 +7,7 @@
  * PDF binário produzido pelo servidor.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { FiAlertTriangle, FiCloudRain, FiFileText, FiInfo } from 'react-icons/fi';
+import { FiAlertTriangle, FiFileText, FiInfo } from 'react-icons/fi';
 import {
   RESERVATORIO_PILOTO,
   type CenaSuperficie
@@ -18,8 +18,7 @@ import type { RespostaOpenMeteo } from './aguaMeteorologia';
 import {
   buscarChuvaHistorica,
   cruzarChuvaEArea,
-  limiteHistoricoChuva,
-  type ChuvaMensalComparada
+  limiteHistoricoChuva
 } from './aguaChuva';
 
 type Props = {
