@@ -52,6 +52,7 @@ import {
 } from './aguaMeteorologia';
 import { LEITURA_OFICIAL_SAO_JOSE_III } from './aguaOficial';
 import AguaChuvaSuperficie from './AguaChuvaSuperficie';
+import AguaRelatorioTecnico from './AguaRelatorioTecnico';
 import { calcularEstimativasOpenMeteo, METODO_EVAPORACAO } from './aguaEvaporacao';
 import 'leaflet/dist/leaflet.css';
 import './agua.css';
@@ -1652,10 +1653,10 @@ export default function AguaObservatorio() {
             <section className="agua-relatorios-grade">
               <article className="agua-painel agua-relatorio-card">
                 <span className="agua-relatorio-icone"><FiFileText /></span>
-                <h3>Relatório PDF</h3>
-                <p>Abre a visualização de impressão do painel. Selecione “Salvar como PDF” no navegador.</p>
+                <h3>Relatório técnico em PDF</h3>
+                <p>Documento A4 com boletim oficial, gráfico MapBiomas, satélites, chuva, evaporação, fontes e limitações. Selecione “Salvar como PDF” na janela de impressão.</p>
                 <button className="agua-botao agua-botao--primario agua-no-print" onClick={imprimirRelatorio}>
-                  <FiDownload /> Gerar PDF
+                  <FiDownload /> Preparar impressão / PDF
                 </button>
               </article>
               <article className="agua-painel agua-relatorio-card">
@@ -1683,6 +1684,13 @@ export default function AguaObservatorio() {
                 <div><FiActivity /><span><strong>Evaporação</strong><small>Fórmula, parâmetros utilizados e distinção entre medição e estimativa.</small></span></div>
               </div>
             </section>
+
+            <AguaRelatorioTecnico
+              cenas={cenas}
+              meteorologia={meteorologia}
+              meteorologiaHistorica={meteorologiaHistorica}
+              atualizadoEm={atualizacaoMeteo}
+            />
           </>
         )}
       </div>
