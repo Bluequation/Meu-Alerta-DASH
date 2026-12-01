@@ -392,3 +392,108 @@
   .agua-abas { display: none !important; }
   .agua-rodape { margin-top: 12px; }
 }
+
+
+/* Relatório técnico dedicado à impressão em A4. */
+.agua-relatorio-documento {
+  display:flex; flex-direction:column; align-items:stretch;
+  gap:20px; width:100%; max-width:900px; margin:14px auto 0;
+  color:#28435C;
+}
+.agua-rel-doc-pagina {
+  background:#FFFFFF; border:1px solid #DCE7F0; border-radius:12px;
+  padding:30px 32px 24px; box-shadow:0 3px 14px rgba(29,66,95,.04);
+}
+.agua-rel-doc-cabecalho {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:16px; padding-bottom:16px; border-bottom:2px solid #168FC4;
+}
+.agua-rel-doc-cabecalho h2 { margin:5px 0 5px; font-size:22px; color:#193450; line-height:1.25; }
+.agua-rel-doc-cabecalho p { margin:0; color:#8293A5; font-size:12px; }
+.agua-rel-doc-kicker { color:#168FC4; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.agua-rel-doc-selo { display:flex; flex-direction:column; align-items:flex-end; gap:4px; color:#547F9C; min-width:145px; }
+.agua-rel-doc-selo svg { font-size:22px; color:#168FC4; }
+.agua-rel-doc-selo strong { font-size:12px; }
+.agua-rel-doc-selo small { font-size:9px; color:#8597A7; }
+.agua-rel-doc-cabecalho--compacto h2 { font-size:18px; }
+.agua-rel-doc-cabecalho--sec { font-size:10px; color:#7B90A0; text-align:right; }
+.agua-rel-doc-aviso {
+  display:flex; align-items:flex-start; gap:9px;
+  border:1px solid #DCE8F2; border-radius:8px; background:#F3F8FB;
+  padding:12px; color:#5D798E; font-size:10px; line-height:1.5; margin:14px 0 0;
+}
+.agua-rel-doc-aviso svg { flex:0 0 auto; font-size:15px; color:#168FC4; }
+.agua-rel-doc-aviso strong { color:#305C77; }
+.agua-rel-doc-aviso--alerta { background:#FCF8F1; border-color:#EADCC6; color:#826943; margin:10px 0 0; }
+.agua-rel-doc-aviso--alerta svg { color:#A27B46; }
+.agua-rel-doc-titulo {
+  margin:17px 0 10px; padding-left:9px; border-left:3px solid #168FC4;
+  color:#25435D; font-size:13px; line-height:1.3;
+}
+.agua-rel-doc-metricas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.agua-rel-doc-medida { background:#F5F8FB; border:1px solid #E3ECF3; border-radius:9px; padding:12px; min-width:0; }
+.agua-rel-doc-medida > span { display:block; color:#8297A7; font-size:9px; line-height:1.4; }
+.agua-rel-doc-medida strong { display:block; margin-top:4px; color:#168FC4; font-size:19px; line-height:1.3; }
+.agua-rel-doc-medida small { display:block; color:#8497A8; font-size:9px; line-height:1.4; margin-top:5px; }
+.agua-rel-doc-metricas--curtas .agua-rel-doc-medida strong { font-size:17px; }
+.agua-rel-doc-fonte { margin:9px 0 0; color:#7F92A3; font-size:9px; line-height:1.55; overflow-wrap:anywhere; }
+.agua-rel-doc-curva { background:#FFFFFF; border:1px solid #E9EFF5; border-radius:8px; padding:8px 12px; }
+.agua-rel-doc-grafico { display:block; width:100%; height:auto; max-height:186px; }
+.agua-rel-doc-curva p { margin:3px 0 1px; color:#8295A6; font-size:9px; line-height:1.5; }
+.agua-rel-doc-vazio { background:#F7F9FB; padding:12px; border-radius:7px; color:#8093A5; font-size:10px; line-height:1.6; margin:8px 0; }
+.agua-rel-doc-mini-metricas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 0; }
+.agua-rel-doc-mini-metricas div { min-width:0; border-bottom:1px solid #DFE8F0; padding:6px 2px 8px; }
+.agua-rel-doc-mini-metricas span { display:block; color:#8495A7; font-size:9px; line-height:1.4; }
+.agua-rel-doc-mini-metricas strong { display:block; color:#315976; font-size:13px; margin-top:5px; overflow-wrap:anywhere; }
+.agua-rel-doc-nota { margin:10px 0 0; color:#698197; font-size:10px; line-height:1.55; }
+.agua-rel-doc-intro { color:#6D8599; font-size:10px; line-height:1.55; margin:0 0 8px; }
+.agua-rel-doc-tabela { width:100%; border-collapse:collapse; margin-top:10px; font-size:9px; color:#47657E; }
+.agua-rel-doc-tabela th { background:#EAF3F8; color:#3B6B88; text-align:left; font-weight:750; }
+.agua-rel-doc-tabela th, .agua-rel-doc-tabela td { border-bottom:1px solid #E6EDF4; padding:5px 7px; }
+.agua-rel-doc-tabela td:nth-child(n+2), .agua-rel-doc-tabela th:nth-child(n+2) { text-align:right; }
+.agua-rel-doc-tabela tbody tr:nth-child(even) { background:#F8FAFC; }
+.agua-rel-doc-metodologia { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 15px; }
+.agua-rel-doc-metodologia p { margin:0; color:#6A8297; font-size:9px; line-height:1.6; }
+.agua-rel-doc-metodologia strong { color:#365C75; }
+.agua-rel-doc-referencias { display:flex; flex-direction:column; gap:3px; margin-top:12px; border-top:1px solid #E4EDF4; padding-top:9px; }
+.agua-rel-doc-referencias strong { color:#365D78; font-size:10px; }
+.agua-rel-doc-referencias span { color:#7A90A2; font-size:9px; overflow-wrap:anywhere; }
+.agua-rel-doc-rodape {
+  display:flex; justify-content:space-between; gap:12px; margin-top:15px;
+  border-top:1px solid #E6EFF5; padding-top:9px; color:#96A5B3; font-size:9px;
+}
+@media (max-width:700px) {
+  .agua-rel-doc-pagina { padding:17px 15px; }
+  .agua-rel-doc-metricas, .agua-rel-doc-mini-metricas { grid-template-columns:1fr; }
+  .agua-rel-doc-metodologia { grid-template-columns:1fr; }
+  .agua-rel-doc-cabecalho { flex-direction:column; }
+  .agua-rel-doc-selo { align-items:flex-start; }
+}
+@media print {
+  @page { size:A4; margin:11mm 12mm; }
+  body:has(.agua-relatorio-documento) .agua-page,
+  body:has(.agua-relatorio-documento) .agua-page * { visibility:hidden !important; }
+  body:has(.agua-relatorio-documento) .agua-relatorio-documento,
+  body:has(.agua-relatorio-documento) .agua-relatorio-documento * {
+    visibility:visible !important;
+  }
+  body:has(.agua-relatorio-documento) .agua-relatorio-documento {
+    position:absolute !important; left:0 !important; top:0 !important;
+    display:block !important; margin:0 !important; padding:0 !important;
+    width:100% !important; max-width:none !important;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-pagina {
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    width:100% !important; padding:0 0 3mm !important; margin:0 !important;
+    break-after:page; overflow:visible !important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-pagina:last-child { break-after:auto; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-titulo { margin-top:11px; margin-bottom:7px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-medida { padding:8px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-grafico { max-height:160px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-tabela th,
+  body:has(.agua-relatorio-documento) .agua-rel-doc-tabela td { padding:3px 5px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-metodologia p { font-size:8.5px; }
+  body:has(.agua-relatorio-documento) .agua-rel-doc-referencias span { font-size:8px; }
+}
