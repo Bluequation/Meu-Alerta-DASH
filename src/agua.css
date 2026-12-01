@@ -338,6 +338,48 @@
   .agua-fonte-linha .agua-status { grid-column: 2; justify-self: start; }
   .agua-relatorio-lista { grid-template-columns: 1fr; }
 }
+
+/* Chuva × superfície de água: fontes independentes, períodos alinhados por mês. */
+.agua-chuva-superficie { display:flex; flex-direction:column; gap:12px; }
+.agua-chuva-superficie .agua-painel__cabecalho h3 { display:flex; align-items:center; gap:8px; }
+.agua-chuva-superficie .agua-painel__cabecalho h3 svg { color:#168FC4; }
+.agua-chuva-acoes { display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:flex-end; }
+.agua-chuva-acoes .agua-seletor { min-width:172px; font-size:11px; }
+.agua-chuva-origem, .agua-chuva-erro {
+  display:flex; gap:9px; align-items:flex-start;
+  padding:11px 13px; border-radius:9px; line-height:1.55; font-size:10px;
+}
+.agua-chuva-origem { background:#F4F8FB; color:#637F95; border:1px solid #E2EBF3; }
+.agua-chuva-origem strong { color:#356982; }
+.agua-chuva-erro { background:#FCF8F2; color:#86673D; border:1px solid #EADBC6; }
+.agua-chuva-origem svg, .agua-chuva-erro svg { flex:0 0 auto; font-size:14px; margin-top:1px; }
+.agua-chuva-origem svg { color:#168FC4; }
+.agua-chuva-indicadores { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.agua-chuva-indicadores > div { padding:12px 14px; min-width:0; border:1px solid #E8EFF5; border-radius:10px; background:#F6F9FB; }
+.agua-chuva-indicadores span, .agua-chuva-indicadores strong { display:block; }
+.agua-chuva-indicadores span { font-size:10px; color:#8093A5; line-height:1.5; }
+.agua-chuva-indicadores strong { margin-top:6px; color:#168FC4; font-size:21px; }
+.agua-chuva-scroll { width:100%; min-width:0; overflow-x:auto; padding:8px 0 2px; }
+.agua-chuva-grafico { height:324px; width:100%; min-height:250px; }
+.agua-chuva-legenda-extra { display:flex; gap:12px 20px; flex-wrap:wrap; margin-top:-1px; }
+.agua-chuva-legenda-extra span { display:flex; align-items:center; gap:7px; color:#74899D; font-size:10px; line-height:1.5; }
+.agua-chuva-amostra-barra { display:inline-block; flex:0 0 13px; width:13px; height:10px; border-radius:2px; background:#A3CEDF; }
+.agua-chuva-amostra-ponto { display:inline-block; flex:0 0 10px; width:10px; height:10px; border-radius:50%; background:#168FC4; }
+.agua-chuva-rodape { display:flex; flex-direction:column; gap:5px; color:#7E92A4; font-size:10px; }
+.agua-chuva-rodape span { display:flex; gap:7px; align-items:center; }
+.agua-chuva-rodape svg { color:#168FC4; }
+.agua-chuva-metodo { padding:13px 0 0; border-top:1px solid #E6EDF3; color:#6D8497; font-size:10px; }
+.agua-chuva-metodo summary { display:flex; gap:7px; align-items:center; color:#3B6D8B; cursor:pointer; font-weight:700; list-style:none; }
+.agua-chuva-metodo summary::-webkit-details-marker { display:none; }
+.agua-chuva-metodo summary svg { color:#168FC4; }
+.agua-chuva-metodo p { max-width:1010px; font-size:10px; line-height:1.7; margin:10px 0 0; }
+.agua-chuva-metodo a { display:inline-flex; gap:5px; align-items:center; margin-top:11px; color:#117DAF; font-weight:700; text-decoration:none; }
+@media (max-width:680px) {
+  .agua-chuva-acoes { width:100%; justify-content:flex-start; }
+  .agua-chuva-indicadores { grid-template-columns:1fr; }
+  .agua-chuva-grafico { height:275px; }
+}
+
 @media print {
   @page { size: A4; margin: 14mm; }
   html, body, #root { height: auto !important; overflow: visible !important; background: #FFFFFF !important; }
