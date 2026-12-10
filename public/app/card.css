@@ -42,18 +42,33 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  margin-bottom: clamp(24px, 3.1vw, 46px);
-  font-size: clamp(1.22rem, 2.3vw, 1.6rem);
-  font-weight: 850;
+  gap: clamp(12px, 1.7vw, 23px);
+  margin-bottom: clamp(24px, 2.7vw, 40px);
+}
+.brand img {
+  display: block;
+  width: clamp(68px, 7vw, 88px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 11px #254b5a2a);
+}
+.brand-copy { display: grid; gap: 4px; }
+.brand-name {
+  font-size: clamp(1.5rem, 2.7vw, 2rem);
+  font-weight: 820;
+  line-height: 1;
   letter-spacing: .025em;
 }
-.brand img { display: block; object-fit: contain; }
+.app-label {
+  color: #16605a;
+  font-size: clamp(.78rem, 1.35vw, .94rem);
+  font-weight: 700;
+}
 h1 {
   margin: 0;
-  font-size: clamp(2.75rem, 5.7vw, 5.2rem);
-  font-weight: 820;
-  line-height: .99;
+  font-size: clamp(2.75rem, 5.2vw, 4.65rem);
+  font-weight: 790;
+  line-height: 1.02;
   letter-spacing: -.07em;
 }
 h1 em {
@@ -80,11 +95,10 @@ h1 em {
   display: flex;
   align-items: center;
   gap: 5px;
-  white-space: nowrap;
   font-size: .88rem;
   font-weight: 690;
 }
-.features img { object-fit: contain; }
+.features img { flex: 0 0 25px; object-fit: contain; }
 .actions {
   display: flex;
   align-items: center;
@@ -150,8 +164,7 @@ h1 em {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 45%;
-  filter: saturate(.83);
+  object-position: 50% 40%;
 }
 .mascot {
   position: absolute;
@@ -228,7 +241,7 @@ figcaption strong { font-size: .87rem; color: #fff; }
   .card { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   .story { padding: clamp(22px, 6vw, 39px); }
   .brand { margin-bottom: 22px; }
-  .brand img { width: 43px; height: 43px; }
+  .brand img { width: 66px; }
   h1 { font-size: clamp(2.55rem, 10vw, 4rem); }
   .intro { margin-top: 14px; }
   .features { margin: 16px 0 21px; }
