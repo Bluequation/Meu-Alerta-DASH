@@ -3,133 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f0f6fd">
+  <meta name="theme-color" content="#0d2836">
   <title>Baixe o CUIDAÍ | App oficial para Android</title>
   <meta name="description" content="Baixe o CUIDAÍ para Android e compartilhe alertas sobre chuva, vias, energia e quentura no Sertão.">
   <link rel="canonical" href="https://cuidai-painel.web.app/app/">
   <link rel="icon" href="/logonovoapp.png" type="image/png">
+  <link rel="stylesheet" href="/app/card.css">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="CUIDAÍ">
   <meta property="og:title" content="Baixe o CUIDAÍ | App oficial para Android">
   <meta property="og:description" content="Chuva, vias, energia e quentura. Compartilhe alertas e acompanhe o que acontece na sua comunidade.">
   <meta property="og:url" content="https://cuidai-painel.web.app/app/">
-  <meta property="og:image" content="https://cuidai-painel.web.app/app/compartilhar-cuidai.jpg">
+  <meta property="og:image" content="https://cuidai-painel.web.app/app/compartilhar-cuidai.jpg?v=2">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ícone do CUIDAÍ e convite para baixar o app para Android.">
+  <meta property="og:image:alt" content="CUIDAÍ para Android, com o mascote do app e a fazendinha ao fundo.">
   <meta name="twitter:card" content="summary_large_image">
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #132d49;
-      background: #f0f6fd;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      padding: 28px 18px;
-      background: radial-gradient(ellipse at 20% 8%, #dceeff 0, transparent 45%),
-                  radial-gradient(ellipse at 95% 94%, #e0efe6 0, transparent 38%),
-                  #f0f6fd;
-    }
-    main {
-      width: min(100%, 550px);
-      text-align: center;
-      background: #fff;
-      padding: clamp(26px, 7vw, 54px);
-      border: 1px solid #e1ebf7;
-      border-radius: 30px;
-      box-shadow: 0 18px 60px #24477013;
-    }
-    .app-icon {
-      display: block;
-      width: 104px;
-      height: 108px;
-      object-fit: contain;
-      margin: 0 auto 18px;
-    }
-    h1 {
-      margin: 0 0 12px;
-      font-size: clamp(2.15rem, 8vw, 3.25rem);
-      line-height: 1.06;
-      letter-spacing: -.045em;
-    }
-    .intro {
-      max-width: 34ch;
-      margin: 0 auto 24px;
-      color: #435d76;
-      font-size: 1.05rem;
-      line-height: 1.6;
-    }
-    .download {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 54px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: #075bbb;
-      color: white;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .download:hover { background: #064e9f; }
-    .version {
-      margin: 9px 0 0;
-      color: #4b6176;
-      font-size: .875rem;
-    }
-    .share {
-      margin-top: 22px;
-      padding: 10px 15px;
-      min-height: 44px;
-      border: 1px solid #c8ddf1;
-      border-radius: 12px;
-      background: #f5faff;
-      color: #134f88;
-      font: inherit;
-      font-weight: 650;
-      cursor: pointer;
-    }
-    .share:hover { background: #e6f2ff; }
-    :focus-visible { outline: 3px solid #1262c1; outline-offset: 4px; }
-    .share-status:not(:empty) {
-      display: block;
-      margin-top: 8px;
-      font-size: .875rem;
-      color: #435d76;
-    }
-  </style>
 </head>
 <body>
-  <main>
-    <img class="app-icon" src="/logonovoapp.png" alt="" width="104" height="108">
-    <h1>Baixe o CUIDAÍ</h1>
-    <p class="intro">Compartilhe alertas sobre chuva, vias, energia e quentura na sua comunidade.</p>
-    <a class="download" href="https://github.com/Bluequation/cuidai-download/releases/download/v1.0.2/Cuidai-1.0.2.apk">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>
-      Baixar para Android
-    </a>
-    <p class="version">Versão 1.0.2 · Arquivo APK</p>
-    <button class="share" type="button" hidden>Compartilhar página</button>
-    <span class="share-status" role="status"></span>
+  <main class="card">
+    <section class="story" aria-labelledby="title">
+      <header class="brand">
+        <img src="/logonovoapp.png" alt="" width="48" height="48">
+        <span>CUIDAÍ</span>
+      </header>
+      <h1 id="title">O Sertão mais <em>conectado.</em></h1>
+      <p class="intro">Compartilhe alertas e acompanhe o que acontece na sua comunidade.</p>
+
+      <ul class="features" aria-label="Temas dos alertas">
+        <li><img src="/app/arte/chuva.webp" alt="" width="25" height="25"> Chuva</li>
+        <li><img src="/app/arte/vias.webp" alt="" width="25" height="25"> Vias</li>
+        <li><img src="/app/arte/energia.webp" alt="" width="25" height="25"> Energia</li>
+        <li><img src="/app/arte/quentura.webp" alt="" width="25" height="25"> Quentura</li>
+      </ul>
+
+      <div class="actions">
+        <a class="download" href="https://github.com/Bluequation/cuidai-download/releases/download/v1.0.2/Cuidai-1.0.2.apk">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>
+          Baixar para Android
+        </a>
+        <button class="share" type="button" hidden>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>
+          <span class="share-label">Compartilhar</span>
+        </button>
+      </div>
+      <p class="version">Versão 1.0.2 · APK oficial <span class="share-status" role="status"></span></p>
+    </section>
+
+    <figure class="scene">
+      <img class="farm" src="/app/arte/fazendinha.webp" alt="" fetchpriority="high">
+      <button class="mascot" type="button" aria-label="Cumprimentar o mascote do CUIDAÍ" aria-expanded="false" aria-controls="mascot-greeting" disabled>
+        <img src="/app/arte/mascote.webp" alt="">
+      </button>
+      <span class="greeting" id="mascot-greeting" hidden>Oi, vizinhança!</span>
+      <figcaption><strong>A fazendinha do CUIDAÍ</strong> Ela evolui com a sua participação.</figcaption>
+    </figure>
   </main>
   <script>
-    const shareButton = document.querySelector(".share");
+    const share = document.querySelector(".share");
     const shareStatus = document.querySelector(".share-status");
     const pageUrl = document.querySelector('link[rel="canonical"]').href;
+    const mascot = document.querySelector(".mascot");
+    const greeting = document.querySelector(".greeting");
+    mascot.disabled = false;
+
+    mascot.addEventListener("click", () => {
+      const opening = greeting.hidden;
+      greeting.hidden = !opening;
+      mascot.setAttribute("aria-expanded", String(opening));
+      if (opening && mascot.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        mascot.firstElementChild.getAnimations().forEach(animation => animation.cancel());
+        mascot.firstElementChild.animate(
+          [{ transform: "rotate(0)" }, { transform: "translateY(-7px) rotate(-7deg)" },
+           { transform: "rotate(4deg)" }, { transform: "rotate(0)" }],
+          { duration: 620, easing: "cubic-bezier(.2,.7,.35,1)" }
+        );
+      }
+    });
 
     if (navigator.share || navigator.clipboard?.writeText) {
-      shareButton.hidden = false;
-      shareButton.addEventListener("click", async () => {
+      share.hidden = false;
+      share.addEventListener("click", async () => {
         shareStatus.textContent = "";
         try {
           if (navigator.share) {
@@ -140,7 +96,7 @@
           shareStatus.textContent = "Link copiado.";
         } catch (error) {
           if (error.name !== "AbortError") {
-            shareStatus.textContent = "Copie o link pela barra de endereço.";
+            shareStatus.textContent = "Copie o link na barra de endereço.";
           }
         }
       });
